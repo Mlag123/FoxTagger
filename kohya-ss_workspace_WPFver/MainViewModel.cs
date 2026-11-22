@@ -1,18 +1,42 @@
 ﻿using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Drawing;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using kohya_ss_workspace_WPFver.Behaviors;
 using kohya_ss_workspace_WPFver.Logic;
+using kohya_ss_workspace_WPFver.Service;
 using Microsoft.Win32;
+using Image = System.Windows.Controls.Image;
 
 namespace kohya_ss_workspace_WPFver;
 
 public partial class MainViewModel : ObservableObject
 {
-    [ObservableProperty] private string uiPrompt;
+    private readonly IWindowService _windowService;
+
+    private readonly ImageEditorService _imageEditorService;
+
+    //private readonly PawsRenderingService _pawsService = new();
+    private readonly CroppingService _croppingService = new();
+    public PawsRenderingService PawsService { get; }
+
+    public CropBehavior SelectionRect { get; } = new();
+
+
+    public MainViewModel(IWindowService windowService, ImageEditorService imageEditorService,
+        PawsRenderingService pawsRenderingService)
+    {
+        _windowService = windowService;
+        _imageEditorService = imageEditorService;
+        PawsService = pawsRenderingService;
+    }
+
+
+    [ObservableProperty] private string _prompt;
 
     [ObservableProperty] private string resolutionWidth;
 
@@ -20,142 +44,69 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty] private BitmapSource imageOriginal;
 
-    [ObservableProperty] private ObservableCollection<CroppedImage> croppedImages = new();
+    public ObservableCollection<ImageWork> CroppedImages { get; } = new();
     [ObservableProperty] private string imageName;
-    [ObservableProperty] private BitmapSource imageCropped; // пока не знаю, нужно ли оно
     [ObservableProperty] private string consoleLog = string.Empty;
     [ObservableProperty] private string videoTimelineText = "00:00    res:0:0";
 
     [ObservableProperty] private int progressValue;
     [ObservableProperty] private int progressMax;
     [ObservableProperty] private bool isGenerating;
+
+    //new
+    [ObservableProperty] private double _currentSeconds;
+    [ObservableProperty] private double _videoDuration;
+    [ObservableProperty] private ImageWork? _selectedImage;
+
+
     private string currentVersion = "1.0.4.1v";
 
     public string imageFolderPath;
-    public event Action<string> FileSelected;
-    public event Action SaveButtonClick;
-    public event Action GenerateButtonClick;
-    public event Action<string> OpenFolderDialog;
     public string OutputPath { get; set; }
 
     public string FolderToSource { get; set; }
-    public ObservableCollection<PawItem> Paws { get; } = new();
 
-
-    private readonly Random _rnd = new();
-    private TimeSpan _lastRenderTime = TimeSpan.Zero;
 
     public MainViewModel()
     {
-        GeneratePaws(300);
     }
 
 
-    public void ExplodePaws(double width, double height)
+    partial void OnCurrentSecondsChanged(double value)
     {
-        var rnd = new Random();
-        foreach (var paw in Paws)
+        if (VideoDuration <= 0) return; 
+
+        var frame = _imageEditorService.GetFrameFromSeconds(value);
+        if (frame != null)
         {
-            paw.VelocityX += (rnd.NextDouble() - 0.5) * 1500;
-            paw.VelocityY += (rnd.NextDouble() - 0.5) * 1500;
-
-
-            paw.HomeX = rnd.Next(0, (int)width);
-            paw.HomeY = rnd.Next(0, (int)height);
+            ImageOriginal = frame;
+            UpdateTimeline(value, frame);
         }
     }
 
-    private void GeneratePaws(int count)
+
+    [RelayCommand]
+    private void CropCompleted(CropBehavior.CropResult cropData)
     {
-        for (int i = 0; i < count; i++)
+        if (ImageOriginal  == null) return;
+
+        var croppedImage = _croppingService.CropImage(
+            ImageOriginal,
+            cropData.Selection,
+            cropData.CanvasWidth,
+            cropData.CanvasHeight
+        );
+
+        var croppedImageWork = new ImageWork()
         {
-            var x = _rnd.Next(0, 1200);
-            var y = _rnd.Next(0, 800);
-            Paws.Add(new PawItem
-            {
-                X = _rnd.Next(0, 1200),
-                Y = _rnd.Next(0, 800),
-                HomeX = x,
-                HomeY = y,
-                Rotation = _rnd.Next(0, 360),
-                Scale = 0.5 + _rnd.NextDouble() * 0.5,
-                Color = "#11FFFFFF",
-                RotationSpeed = (_rnd.NextDouble() - 0.5) * 20
-            });
-        }
-    }
-
-    public void UpdatePaws(TimeSpan renderTime, Point mousePosition, double width, double height)
-    {
-        if (_lastRenderTime == TimeSpan.Zero)
-        {
-            _lastRenderTime = renderTime;
-            return;
-        }
-
-        double deltaTime = (renderTime - _lastRenderTime).TotalSeconds;
-        _lastRenderTime = renderTime;
-
-        if (deltaTime <= 0 || deltaTime > 0.1) return;
-
-        foreach (var paw in Paws)
-        {
-            // Вращение
-            paw.Rotation += paw.RotationSpeed * deltaTime;
-
-            // Взаимодействие с мышью
-            double dxMouse = paw.X - mousePosition.X;
-            double dyMouse = paw.Y - mousePosition.Y;
-            double distMouse = Math.Sqrt(dxMouse * dxMouse + dyMouse * dyMouse);
-
-            if (distMouse < 150 && distMouse > 0)
-            {
-                paw.Color = "#FFFF6D00"; // Оранжевый
-                double force = (150 - distMouse) / 150.0;
-                paw.VelocityX += (dxMouse / distMouse) * force * 800 * deltaTime;
-                paw.VelocityY += (dyMouse / distMouse) * force * 800 * deltaTime;
-            }
-            else
-            {
-                paw.Color = "#11FFFFFF";
-            }
-
-            // Пружина (притяжение к дому)
-            double dxHome = paw.HomeX - paw.X;
-            double dyHome = paw.HomeY - paw.Y;
-            double springStrength = 2.0;
-            paw.VelocityX += dxHome * springStrength * deltaTime;
-            paw.VelocityY += dyHome * springStrength * deltaTime;
-
-            paw.X += paw.VelocityX * deltaTime;
-            paw.Y += paw.VelocityY * deltaTime;
-
-            paw.VelocityX *= 0.9;
-            paw.VelocityY *= 0.9;
-
-
-            if (paw.X < 0)
-            {
-                paw.X = 0;
-                paw.VelocityX *= -0.8;
-            }
-            else if (paw.X > width)
-            {
-                paw.X = width;
-                paw.VelocityX *= -0.8;
-            }
-
-            if (paw.Y < 0)
-            {
-                paw.Y = 0;
-                paw.VelocityY *= -0.8;
-            }
-            else if (paw.Y > height)
-            {
-                paw.Y = height;
-                paw.VelocityY *= -0.8;
-            }
-        }
+            Original = ImageOriginal,
+            Cropped = croppedImage,
+            PromptText = Prompt ?? string.Empty,
+            IsCropped = true,
+            Seconds = VideoDuration > 0 ? CurrentSeconds : -1
+        };
+        ImageOriginal = croppedImage;
+        CroppedImages.Add(croppedImageWork);
     }
 
     public void UpdateTimeline(double seconds, BitmapSource image)
@@ -174,24 +125,19 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void ClickAbout()
     {
-        var about = new AboutWindow();
-        about.ShowDialog();
+        _windowService.OpenAboutWindow();
     }
 
     [RelayCommand]
     private void GitHubAction()
     {
-        Process.Start(new ProcessStartInfo
-        {
-            FileName = "https://github.com/Mlag123/kohya-ss_workspace_WPFver",
-            UseShellExecute = true
-        });
+        _windowService.OpenGithub();
     }
 
     [RelayCommand]
     private void FolderPicker()
     {
-        OpenFolderDialog dialog = new OpenFolderDialog
+        /*OpenFolderDialog dialog = new OpenFolderDialog
         {
             Title = "Choose folder",
             Multiselect = false
@@ -199,9 +145,8 @@ public partial class MainViewModel : ObservableObject
         if (dialog.ShowDialog() == true)
         {
             imageFolderPath = dialog.FolderName;
-            OpenFolderDialog?.Invoke(imageFolderPath);
             DebugText($"Images path {imageFolderPath}");
-        }
+        }*/
     }
 
     [RelayCommand]
@@ -211,18 +156,15 @@ public partial class MainViewModel : ObservableObject
         openFileDialog.Filter = "Video files (*.mp4)|*.mp4|All files (*.*)|*.*";
         if (openFileDialog.ShowDialog() == true)
         {
-            if (openFileDialog.FileName != null)
-            {
-                FolderToSource = openFileDialog.FileName;
-                FileSelected?.Invoke(openFileDialog.FileName);
-                DebugText($"Folder {openFileDialog.FileName}");
-            }
-            else
-            {
-                DebugText("Folder is incorrect");
-            }
+            FolderToSource = openFileDialog.FileName;
+            VideoDuration = _imageEditorService.LoadVideo(openFileDialog.FileName);
+            CurrentSeconds = 0;
+            ImageOriginal = _imageEditorService.GetFrameFromSeconds(0);
+            UpdateTimeline(0, ImageOriginal);
+            DebugText($"Loaded: {openFileDialog.FileName}");
         }
     }
+
 
     public void DebugText(string text)
     {
@@ -252,6 +194,14 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
+    partial void OnSelectedImageChanged(ImageWork? value)
+    {
+        if (value == null) return;
+
+        ImageOriginal = value.Original;
+        Prompt = value.PromptText;
+    }
+
 
     [RelayCommand]
     private void CropButton()
@@ -261,13 +211,28 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void SaveBut()
     {
-        SaveButtonClick?.Invoke();
+        var savedFrame = _imageEditorService.SaveFrameFromVideo(CurrentSeconds, Prompt);
+        CroppedImages.Add(savedFrame);
+        DebugText($"Save prompt {savedFrame.PromptText}");
+    }
+
+    [RelayCommand]
+    private void RemoveImage()
+    {
+        if (SelectedImage == null)
+        {
+            DebugText("Choose element from list");
+            return;
+        }
+
+        CroppedImages.Remove(SelectedImage);
+        SelectedImage = null;
+        DebugText("Element removed");
     }
 
 
     [RelayCommand]
     private void Generate()
     {
-        GenerateButtonClick?.Invoke();
     }
 }
