@@ -3,7 +3,7 @@ using System.Windows.Media.Imaging;
 
 namespace kohya_ss_workspace_WPFver.Logic;
 
-public class CroppedImage
+public class ImageWork
 {
     public double Seconds { get; set; }
     //public string ImageName { get; set; } 

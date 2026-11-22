@@ -24,7 +24,7 @@ public class ImageSaver
 
 
 
-    public void Generate(ObservableCollection<CroppedImage> croppedImages, string outputPath, Resolution resolution, Action<int, int> onProgress,string newFileName)
+    public void Generate(ObservableCollection<ImageWork> croppedImages, string outputPath, Resolution resolution, Action<int, int> onProgress,string newFileName)
     {
         if (string.IsNullOrEmpty(outputPath))
         {
