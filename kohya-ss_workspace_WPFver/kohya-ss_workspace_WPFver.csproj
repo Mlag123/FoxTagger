@@ -35,6 +35,8 @@
         <PackageReference Include="LLamaSharp.Backend.Cuda13" Version="0.30.0" />
         <PackageReference Include="LLamaSharp.Backend.Cuda13.Windows" Version="0.30.0" />
         <PackageReference Include="MahApps.Metro" Version="3.0.0-rc0529" />
+        <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
+        <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.161" />
         <PackageReference Include="SkiaSharp" Version="4.156.0-preview.1.26512.10" />
         <PackageReference Include="SkiaSharp.Views.WPF" Version="4.156.0-preview.1.26512.10" />
     </ItemGroup>
