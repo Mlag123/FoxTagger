@@ -1,5 +1,6 @@
 ﻿using System.Configuration;
 using System.Data;
+using System.IO;
 using System.Windows;
 using kohya_ss_workspace_WPFver.Service;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,6 +16,19 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        AppDomain.CurrentDomain.UnhandledException += (s, e) => {
+            File.WriteAllText("crash.log", e.ExceptionObject.ToString());
+        };
+        TaskScheduler.UnobservedTaskException += (s, e) => {
+            File.WriteAllText("task_crash.log", e.Exception.ToString());
+            e.SetObserved();
+        };
+        Dispatcher.UnhandledException += (s, e) => {
+            File.WriteAllText("ui_crash.log", e.Exception.ToString());
+            e.Handled = true;
+        };
+        
+        
         base.OnStartup(e);
 
         var serviceCollection = new ServiceCollection();
@@ -31,5 +45,7 @@ public partial class App : Application
             DataContext = ServiceProvider.GetRequiredService<MainViewModel>()
         };
         mainWindow.Show();
+        
+        
     }
 }
