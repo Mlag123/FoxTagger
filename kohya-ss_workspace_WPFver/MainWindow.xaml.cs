@@ -14,6 +14,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using kohya_ss_workspace_WPFver.Ai;
 using kohya_ss_workspace_WPFver.Logic;
+using kohya_ss_workspace_WPFver.Utils;
 using MahApps.Metro.Controls;
 using Microsoft.Win32;
 using Point = System.Windows.Point;
@@ -52,22 +53,12 @@ public partial class MainWindow : MetroWindow
         //  AllocConsole();
 #endif
         InitializeComponent();
-        PreInit();
+        
+        
+        //test code
+        DependenciesCheck.IsGitInstalled(out string gitVersion);
+
 
 
     }
-
-
-    private void PreInit()
-    {
-        _viewModel = new MainViewModel();
-        DataContext = _viewModel;
-        SizeChanged += (s, e) => { };
-    }
-
-
-
-
-
-
 }

@@ -75,7 +75,7 @@ public class PawsRenderingService
 
             if (distMouse < 150 && distMouse > 0)
             {
-                paw.Color = "#FFFF6D00"; // Оранжевый
+                paw.Color = "#FFFF6D00"; // лисий
                 double force = (150 - distMouse) / 150.0;
                 paw.VelocityX += (dxMouse / distMouse) * force * 800 * deltaTime;
                 paw.VelocityY += (dyMouse / distMouse) * force * 800 * deltaTime;
