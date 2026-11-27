@@ -1,15 +1,17 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-    <PropertyGroup>
-        <OutputType>WinExe</OutputType>
-        <TargetFramework>net10.0-windows</TargetFramework>
-        <RootNamespace>kohya_ss_workspace_WPFver</RootNamespace>
-        <Nullable>enable</Nullable>
-        <ImplicitUsings>enable</ImplicitUsings>
-        <UseWPF>true</UseWPF>
-        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-        <ApplicationIcon>favicon.ico</ApplicationIcon>
-    </PropertyGroup>
+ <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <RootNamespace>kohya_ss_workspace_WPFver</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationIcon>favicon.ico</ApplicationIcon>
+    <PublishReadyToRun>false</PublishReadyToRun>
+</PropertyGroup>
+
 
     <!-- Ресурсы: иконка вшивается в сборку -->
     <ItemGroup>
@@ -31,9 +33,6 @@
     <ItemGroup>
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
         <PackageReference Include="FFMediaToolkit" Version="4.8.1" />
-        <PackageReference Include="LLamaSharp" Version="0.30.0" />
-        <PackageReference Include="LLamaSharp.Backend.Cuda13" Version="0.30.0" />
-        <PackageReference Include="LLamaSharp.Backend.Cuda13.Windows" Version="0.30.0" />
         <PackageReference Include="MahApps.Metro" Version="3.0.0-rc0529" />
         <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
         <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.161" />
