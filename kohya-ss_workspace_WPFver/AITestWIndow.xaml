@@ -17,7 +17,7 @@
             </Grid.RowDefinitions>
             <TextBlock Grid.Row="0" x:Name="AIOUT"></TextBlock>
             <TextBox Grid.Row="1" TextWrapping="Wrap" x:Name="UserInputBox"></TextBox>
-            <Button Grid.Row="2" Content="Send" x:Name="SendButton" Click="ButtonBase_OnClick"></Button>
+            <Button Grid.Row="2" Content="Send" x:Name="SendButton" ></Button>
         </Grid>
     </Grid>
 </Window>
