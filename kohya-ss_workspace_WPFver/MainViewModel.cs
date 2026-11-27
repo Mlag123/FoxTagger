@@ -58,10 +58,16 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private double _videoDuration;
     [ObservableProperty] private ImageWork? _selectedImage;
 
+    private ImageWork currentWork;
 
-    private string currentVersion = "1.0.4.1v";
+    //[ObservableProperty] private string _currentPrompt; 
 
-    public string imageFolderPath;
+    private String imagePathSource;
+
+
+    private string currentVersion = "1.0.4.* EXPERIMENTAL";
+
+
     public string OutputPath { get; set; }
 
     public string FolderToSource { get; set; }
@@ -74,7 +80,7 @@ public partial class MainViewModel : ObservableObject
 
     partial void OnCurrentSecondsChanged(double value)
     {
-        if (VideoDuration <= 0) return; 
+        if (VideoDuration <= 0) return;
 
         var frame = _imageEditorService.GetFrameFromSeconds(value);
         if (frame != null)
@@ -88,7 +94,7 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void CropCompleted(CropBehavior.CropResult cropData)
     {
-        if (ImageOriginal  == null) return;
+        if (ImageOriginal == null) return;
 
         var croppedImage = _croppingService.CropImage(
             ImageOriginal,
@@ -135,18 +141,27 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void FolderPicker()
+    private async Task FolderPicker()
     {
-        /*OpenFolderDialog dialog = new OpenFolderDialog
+        OpenFolderDialog dialog = new OpenFolderDialog
         {
             Title = "Choose folder",
             Multiselect = false
         };
         if (dialog.ShowDialog() == true)
         {
-            imageFolderPath = dialog.FolderName;
-            DebugText($"Images path {imageFolderPath}");
-        }*/
+            imagePathSource = dialog.FolderName;
+
+            CroppedImages.Clear();
+            var images = await _imageEditorService.getAllImagesFromPath(imagePathSource);
+            foreach (var img in images)
+            {
+                CroppedImages.Add(img);
+            }
+
+
+            DebugText($"Images path {imagePathSource}");
+        }
     }
 
     [RelayCommand]
@@ -197,9 +212,25 @@ public partial class MainViewModel : ObservableObject
     partial void OnSelectedImageChanged(ImageWork? value)
     {
         if (value == null) return;
+        currentWork = value;
 
-        ImageOriginal = value.Original;
-        Prompt = value.PromptText;
+        if (currentWork.IsCropped)
+        {
+            ImageOriginal = currentWork.Cropped;
+            Prompt = currentWork.PromptText;
+        }
+        else
+        {
+            ImageOriginal = currentWork.Original;
+            Prompt = currentWork.PromptText;
+        }
+    }
+
+    [RelayCommand]
+    private void ApplyPrompt()
+    {
+        currentWork.PromptText = Prompt;
+        DebugText($"Entered Prompt:  {Prompt}");
     }
 
 
@@ -232,7 +263,8 @@ public partial class MainViewModel : ObservableObject
 
 
     [RelayCommand]
-    private void Generate()
+    private void GenerateButton()
     {
+        DebugText("Generate button");
     }
 }

@@ -173,7 +173,7 @@
                                         <TextBlock Text="{Binding SourceFileImageName}" FontWeight="Bold"
                                                    Margin="0,0,10,0" />
 
-                                        <TextBlock Text="What is this" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
@@ -233,6 +233,7 @@
                             <TextBox  Grid.Row="0" 
                                      Controls:TextBoxHelper.Watermark="Enter Prompt"
                                      Text="{Binding Prompt, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap">
+                                <TextBox.InputBindings> <KeyBinding Key="Enter" Command="{Binding ApplyPromptCommand}"></KeyBinding> </TextBox.InputBindings>
                             </TextBox>
                             <Button  Grid.Row="1" Command="{Binding SaveButCommand}"
                                     Content="Save Picture And Prompt">
@@ -267,7 +268,7 @@
                         <ColumnDefinition></ColumnDefinition>
                     </Grid.ColumnDefinitions>
 
-                    <Button Grid.Column="2" Command="{Binding GenerateCommand}" Content="GENERATE!"
+                    <Button Grid.Column="2" Command="{Binding GenerateButtonCommand}" Content="GENERATE!"
                             IsEnabled="True" Visibility="Visible">
                     </Button>
 

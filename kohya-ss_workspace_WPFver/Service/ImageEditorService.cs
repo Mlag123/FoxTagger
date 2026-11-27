@@ -1,4 +1,7 @@
-﻿using System.Diagnostics;
+﻿using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.IO;
+using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using kohya_ss_workspace_WPFver.Logic;
 
@@ -27,21 +30,40 @@ public class ImageEditorService
 
     public void CroppingImage()
     {
-        
     }
 
-    public ImageWork? SaveFrameFromVideo(double seconds,string prompt)
+    public ImageWork? SaveFrameFromVideo(double seconds, string prompt)
     {
-        
-        var frame  = _frameExtractor.GetFrameAsBitmapSource(seconds);
-       var _imageWork =  new ImageWork()
+        var frame = _frameExtractor.GetFrameAsBitmapSource(seconds);
+        var _imageWork = new ImageWork()
         {
             IsCropped = false,
             Original = frame,
             Seconds = seconds,
-            PromptText =  prompt
+            PromptText = prompt
         };
         return _imageWork;
     }
-    
+
+
+    public async Task<ObservableCollection<ImageWork>> getAllImagesFromPath(string path)
+    {
+        string[] paths = Directory.GetFiles(path, "*.png", SearchOption.AllDirectories);
+        ObservableCollection<ImageWork> imageWorks = new ObservableCollection<ImageWork>();
+        ImageWork imageWork;
+        BitmapSource bitmapSource;
+        foreach (string p in paths)
+        {
+            bitmapSource = new  BitmapImage(new Uri(p));
+            imageWork = new ImageWork()
+            {
+                IsCropped = false,
+                Original = bitmapSource,
+                SourceFileImageName =  Path.GetFileName(p)
+            };
+            imageWorks.Add(imageWork);
+        }
+        
+        return imageWorks;
+    }
 }
