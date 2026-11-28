@@ -33,7 +33,7 @@ public partial class App : Application
 
         var serviceCollection = new ServiceCollection();
 
-        serviceCollection.AddSingleton<IWindowService>(); 
+        serviceCollection.AddSingleton<WindowService>(); 
         serviceCollection.AddSingleton<ImageEditorService>();
         serviceCollection.AddSingleton<MainViewModel>();
         serviceCollection.AddSingleton<PawsRenderingService>();

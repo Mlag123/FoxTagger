@@ -2,7 +2,7 @@
 
 namespace kohya_ss_workspace_WPFver.Service;
 
-public class IWindowService
+public class WindowService
 {
     public void OpenAboutWindow()
     {

@@ -1,20 +1,32 @@
 ﻿using System.Windows.Input;
 using System.Windows.Media.Imaging;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace kohya_ss_workspace_WPFver.Logic;
 
-public class ImageWork
+public partial class ImageWork : ObservableObject 
 {
     public double Seconds { get; set; }
-    //public string ImageName { get; set; } 
-    public bool isImagesType { get; set; } //When true  it is picture, also frame.
-    public string SourceFileImageName {get; set;}   //Picture name
+    public bool IsImages { get; set; }
+    public string SourceFileImageName { get; set; }
     public string FilePath { get; set; }
-    public BitmapSource Original { get; set; }
-    public BitmapSource Cropped { get; set; }
-    public bool IsCropped { get; set; }
-    public string PromptText { get; set; }
 
-    public int NewResizeWidth { get; set; }
-    public int NewResizeHeight { get; set; }
+    // Для свойств, которые меняются в процессе работы и должны обновлять UI:
+    [ObservableProperty]
+    private BitmapSource _original;
+
+    [ObservableProperty]
+    private BitmapSource _cropped;
+
+    [ObservableProperty]
+    private bool _isCropped;
+
+    [ObservableProperty]
+    private string _promptText;
+
+    [ObservableProperty]
+    private int _newResizeWidth;
+
+    [ObservableProperty]
+    private int _newResizeHeight;
 }

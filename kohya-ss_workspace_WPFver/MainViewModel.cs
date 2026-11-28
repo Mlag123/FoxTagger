@@ -16,18 +16,17 @@ namespace kohya_ss_workspace_WPFver;
 
 public partial class MainViewModel : ObservableObject
 {
-    private readonly IWindowService _windowService;
+    private readonly WindowService _windowService;
 
     private readonly ImageEditorService _imageEditorService;
 
-    //private readonly PawsRenderingService _pawsService = new();
     private readonly CroppingService _croppingService = new();
     public PawsRenderingService PawsService { get; }
 
     public CropBehavior SelectionRect { get; } = new();
 
 
-    public MainViewModel(IWindowService windowService, ImageEditorService imageEditorService,
+    public MainViewModel(WindowService windowService, ImageEditorService imageEditorService,
         PawsRenderingService pawsRenderingService)
     {
         _windowService = windowService;
@@ -58,9 +57,6 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private double _videoDuration;
     [ObservableProperty] private ImageWork? _selectedImage;
 
-    private ImageWork currentWork;
-
-    //[ObservableProperty] private string _currentPrompt; 
 
     private String imagePathSource;
 
@@ -96,23 +92,40 @@ public partial class MainViewModel : ObservableObject
     {
         if (ImageOriginal == null) return;
 
-        var croppedImage = _croppingService.CropImage(
-            ImageOriginal,
-            cropData.Selection,
-            cropData.CanvasWidth,
-            cropData.CanvasHeight
-        );
 
-        var croppedImageWork = new ImageWork()
+        if (!SelectedImage.IsImages)
         {
-            Original = ImageOriginal,
-            Cropped = croppedImage,
-            PromptText = Prompt ?? string.Empty,
-            IsCropped = true,
-            Seconds = VideoDuration > 0 ? CurrentSeconds : -1
-        };
-        ImageOriginal = croppedImage;
-        CroppedImages.Add(croppedImageWork);
+            if (SelectedImage.IsCropped) return;
+
+            var croppedFrame = _croppingService.CropImage(
+                ImageOriginal,
+                cropData.Selection,
+                cropData.CanvasWidth,
+                cropData.CanvasHeight
+            );
+
+            var croppedImageWork = new ImageWork()
+            {
+                Original = ImageOriginal,
+                Cropped = croppedFrame,
+                PromptText = Prompt ?? string.Empty,
+                IsCropped = true,
+                Seconds = VideoDuration > 0 ? CurrentSeconds : -1
+            };
+            ImageOriginal = croppedFrame;
+            CroppedImages.Add(croppedImageWork);
+        }
+        else
+        {
+            if (SelectedImage.IsCropped) return;
+
+            var cropImage = _croppingService.CropImage(SelectedImage.Original, cropData.Selection,
+                cropData.CanvasWidth,
+                cropData.CanvasHeight);
+            ImageOriginal = cropImage;
+            SelectedImage.IsCropped = true;
+            SelectedImage.Cropped = cropImage;
+        }
     }
 
     public void UpdateTimeline(double seconds, BitmapSource image)
@@ -141,7 +154,7 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task FolderPicker()
+    private async Task FolderPicker() //image folder picker
     {
         OpenFolderDialog dialog = new OpenFolderDialog
         {
@@ -212,24 +225,25 @@ public partial class MainViewModel : ObservableObject
     partial void OnSelectedImageChanged(ImageWork? value)
     {
         if (value == null) return;
-        currentWork = value;
+        SelectedImage = value;
 
-        if (currentWork.IsCropped)
+
+        if (SelectedImage.IsCropped)
         {
-            ImageOriginal = currentWork.Cropped;
-            Prompt = currentWork.PromptText;
+            ImageOriginal = SelectedImage.Cropped;
+            Prompt = SelectedImage.PromptText;
         }
         else
         {
-            ImageOriginal = currentWork.Original;
-            Prompt = currentWork.PromptText;
+            ImageOriginal = SelectedImage.Original;
+            Prompt = SelectedImage.PromptText;
         }
     }
 
     [RelayCommand]
     private void ApplyPrompt()
     {
-        currentWork.PromptText = Prompt;
+        SelectedImage.PromptText = Prompt;
         DebugText($"Entered Prompt:  {Prompt}");
     }
 

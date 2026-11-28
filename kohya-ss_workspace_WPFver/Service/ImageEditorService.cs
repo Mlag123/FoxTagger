@@ -59,6 +59,7 @@ public class ImageEditorService
             {
                 IsCropped = false,
                 Original = bitmapSource,
+                IsImages = true,
                 SourceFileImageName =  Path.GetFileName(p)
             };
             imageWorks.Add(imageWork);
