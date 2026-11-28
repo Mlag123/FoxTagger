@@ -252,7 +252,7 @@
                         </Grid>
 
                         <TextBox  Grid.Column="2"  IsReadOnly="True"
-                                 Text="{Binding ConsoleLog}" Grid.Row="1" Padding="0" BorderThickness="0"
+                                 Text="{Binding ConsoleLog}"  Grid.Row="1" Padding="0" BorderThickness="0"
                                  Controls:TextBoxHelper.Watermark="Console View">
                         </TextBox>
                     </Grid>

@@ -90,42 +90,48 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void CropCompleted(CropBehavior.CropResult cropData)
     {
-        if (ImageOriginal == null) return;
 
-
-        if (!SelectedImage.IsImages)
+        bool isImages = false;
+        if (SelectedImage != null)
         {
-            if (SelectedImage.IsCropped) return;
-
-            var croppedFrame = _croppingService.CropImage(
-                ImageOriginal,
-                cropData.Selection,
-                cropData.CanvasWidth,
-                cropData.CanvasHeight
-            );
-
-            var croppedImageWork = new ImageWork()
-            {
-                Original = ImageOriginal,
-                Cropped = croppedFrame,
-                PromptText = Prompt ?? string.Empty,
-                IsCropped = true,
-                Seconds = VideoDuration > 0 ? CurrentSeconds : -1
-            };
-            ImageOriginal = croppedFrame;
-            CroppedImages.Add(croppedImageWork);
+            isImages = true;
         }
-        else
-        {
-            if (SelectedImage.IsCropped) return;
 
+        if (ImageOriginal == null) return;
+      //  if (SelectedImage.IsCropped) return;
+      
+
+        if (isImages)
+        {
+            DebugText("first");
             var cropImage = _croppingService.CropImage(SelectedImage.Original, cropData.Selection,
                 cropData.CanvasWidth,
                 cropData.CanvasHeight);
             ImageOriginal = cropImage;
             SelectedImage.IsCropped = true;
             SelectedImage.Cropped = cropImage;
+            return;
         }
+
+        DebugText("secons");
+
+        var croppedFrame = _croppingService.CropImage(
+            ImageOriginal,
+            cropData.Selection,
+            cropData.CanvasWidth,
+            cropData.CanvasHeight
+        );
+
+        var croppedImageWork = new ImageWork()
+        {
+            Original = ImageOriginal,
+            Cropped = croppedFrame,
+            PromptText = Prompt ?? string.Empty,
+            IsCropped = true,
+            Seconds = VideoDuration > 0 ? CurrentSeconds : -1
+        };
+        ImageOriginal = croppedFrame;
+        CroppedImages.Add(croppedImageWork);
     }
 
     public void UpdateTimeline(double seconds, BitmapSource image)
@@ -184,6 +190,7 @@ public partial class MainViewModel : ObservableObject
         openFileDialog.Filter = "Video files (*.mp4)|*.mp4|All files (*.*)|*.*";
         if (openFileDialog.ShowDialog() == true)
         {
+            CroppedImages.Clear();
             FolderToSource = openFileDialog.FileName;
             VideoDuration = _imageEditorService.LoadVideo(openFileDialog.FileName);
             CurrentSeconds = 0;
@@ -248,10 +255,6 @@ public partial class MainViewModel : ObservableObject
     }
 
 
-    [RelayCommand]
-    private void CropButton()
-    {
-    }
 
     [RelayCommand]
     private void SaveBut()

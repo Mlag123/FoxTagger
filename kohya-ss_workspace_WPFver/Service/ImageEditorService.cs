@@ -37,6 +37,7 @@ public class ImageEditorService
         var frame = _frameExtractor.GetFrameAsBitmapSource(seconds);
         var _imageWork = new ImageWork()
         {
+            IsImages = false,
             IsCropped = false,
             Original = frame,
             Seconds = seconds,
