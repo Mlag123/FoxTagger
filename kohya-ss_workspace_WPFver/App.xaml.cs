@@ -2,6 +2,7 @@
 using System.Data;
 using System.IO;
 using System.Windows;
+using kohya_ss_workspace_WPFver.Logic;
 using kohya_ss_workspace_WPFver.Service;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -16,28 +17,32 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
-        AppDomain.CurrentDomain.UnhandledException += (s, e) => {
+        AppDomain.CurrentDomain.UnhandledException += (s, e) =>
+        {
             File.WriteAllText("crash.log", e.ExceptionObject.ToString());
         };
-        TaskScheduler.UnobservedTaskException += (s, e) => {
+        TaskScheduler.UnobservedTaskException += (s, e) =>
+        {
             File.WriteAllText("task_crash.log", e.Exception.ToString());
             e.SetObserved();
         };
-        Dispatcher.UnhandledException += (s, e) => {
+        Dispatcher.UnhandledException += (s, e) =>
+        {
             File.WriteAllText("ui_crash.log", e.Exception.ToString());
             e.Handled = true;
         };
-        
-        
+
+
         base.OnStartup(e);
 
         var serviceCollection = new ServiceCollection();
 
-        serviceCollection.AddSingleton<WindowService>(); 
+        serviceCollection.AddSingleton<WindowService>();
         serviceCollection.AddSingleton<ImageEditorService>();
         serviceCollection.AddSingleton<MainViewModel>();
         serviceCollection.AddSingleton<PawsRenderingService>();
-
+        serviceCollection.AddSingleton<CroppingService>();
+        serviceCollection.AddSingleton<ImageSaver>();
         ServiceProvider = serviceCollection.BuildServiceProvider();
 
         var mainWindow = new MainWindow
@@ -45,7 +50,5 @@ public partial class App : Application
             DataContext = ServiceProvider.GetRequiredService<MainViewModel>()
         };
         mainWindow.Show();
-        
-        
     }
 }

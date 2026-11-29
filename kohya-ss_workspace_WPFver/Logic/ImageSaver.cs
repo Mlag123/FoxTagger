@@ -15,16 +15,59 @@ public class ImageSaver
     private string text_format = ".txt";
 
 
-    private readonly MainViewModel _viewModel;
 
-    public ImageSaver(MainViewModel viewModel)
+    public ImageSaver()
     {
-        _viewModel = viewModel;
+  
     }
 
 
+    public void Generate(ObservableCollection<ImageWork> croppedImages, string FileName, string outputPath,
+        Resolution resolution)
+    {
+        if (string.IsNullOrEmpty(outputPath))
+        {
+            return;
+        }
 
-    public void Generate(ObservableCollection<ImageWork> croppedImages, string outputPath, Resolution resolution, Action<int, int> onProgress,string newFileName)
+        if (!Directory.Exists(outputPath))
+        {
+            Directory.CreateDirectory(outputPath);
+        }
+
+        Console.WriteLine("Generating Cropped Images");
+        int total = croppedImages.Count;
+
+        for (int i = 0; i < total; i++)
+        {
+            Console.WriteLine($"Image name {FileName}");
+            string pngoutPath = outputPath + "/" + FileName + "_" + i + png_format;
+            string textPath = outputPath + "/" + FileName + "_" + i + text_format;
+
+            try
+            {
+                if (croppedImages[i].IsCropped)
+                {
+                    var finalImage = ResizeImage(croppedImages[i].Cropped, resolution);
+                    SavePicture(finalImage, pngoutPath);
+                    SavePromptToFile(croppedImages[i].PromptText, textPath);
+                }
+                else
+                {
+                    var finalImage = ResizeImage(croppedImages[i].Original, resolution);
+                    SavePicture(finalImage, pngoutPath);
+                    SavePromptToFile(croppedImages[i].PromptText, textPath);
+                }
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine($"Critical error on image {i}: {e.Message}");
+            }
+        }
+    }
+
+
+    /*public void Generate(ObservableCollection<ImageWork> croppedImages, string outputPath, Resolution resolution, Action<int, int> onProgress,string newFileName)
     {
         if (string.IsNullOrEmpty(outputPath))
         {
@@ -65,10 +108,10 @@ public class ImageSaver
                 Console.WriteLine($"Critical error on image {i}: {e.Message}");
             }
 
-       
-            onProgress?.Invoke(i + 1, total); 
+
+            onProgress?.Invoke(i + 1, total);
         }
-    }
+    }*/
 
     private void SavePicture(BitmapSource source, string path)
     {
@@ -101,7 +144,8 @@ public class ImageSaver
             drawingContext.DrawImage(scaledImage, new Rect(x, y, newWidth, newHeight));
         }
 
-        var renderTarget = new RenderTargetBitmap(resolution.Width, resolution.Height, 96, 96, PixelFormats.Pbgra32);
+        var renderTarget =
+            new RenderTargetBitmap(resolution.Width, resolution.Height, 96, 96, PixelFormats.Pbgra32);
         renderTarget.Render(drawingVisual);
         renderTarget.Freeze();
 

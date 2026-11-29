@@ -20,18 +20,22 @@ public partial class MainViewModel : ObservableObject
 
     private readonly ImageEditorService _imageEditorService;
 
-    private readonly CroppingService _croppingService = new();
-    public PawsRenderingService PawsService { get; }
+    private readonly CroppingService _croppingService;
 
+    private readonly ImageSaver _imageSaver;
     public CropBehavior SelectionRect { get; } = new();
+
+    public PawsRenderingService PawsService { get; }
 
 
     public MainViewModel(WindowService windowService, ImageEditorService imageEditorService,
-        PawsRenderingService pawsRenderingService)
+        PawsRenderingService pawsRenderingService, CroppingService croppingService, ImageSaver imageSaver)
     {
         _windowService = windowService;
         _imageEditorService = imageEditorService;
         PawsService = pawsRenderingService;
+        _croppingService = croppingService;
+        _imageSaver = imageSaver;
     }
 
 
@@ -44,7 +48,6 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private BitmapSource imageOriginal;
 
     public ObservableCollection<ImageWork> CroppedImages { get; } = new();
-    [ObservableProperty] private string imageName;
     [ObservableProperty] private string consoleLog = string.Empty;
     [ObservableProperty] private string videoTimelineText = "00:00    res:0:0";
 
@@ -58,13 +61,16 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private ImageWork? _selectedImage;
 
 
+    [ObservableProperty] private String newFileName;
+
+    private string DEFAULT_RESOLUTION = "1024";
     private String imagePathSource;
 
 
     private string currentVersion = "1.0.4.* EXPERIMENTAL";
 
 
-    public string OutputPath { get; set; }
+    public string OutputFolder { get; set; }
 
     public string FolderToSource { get; set; }
 
@@ -90,7 +96,6 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void CropCompleted(CropBehavior.CropResult cropData)
     {
-
         bool isImages = false;
         if (SelectedImage != null)
         {
@@ -98,13 +103,12 @@ public partial class MainViewModel : ObservableObject
         }
 
         if (ImageOriginal == null) return;
-      //  if (SelectedImage.IsCropped) return;
-      
+        //  if (SelectedImage.IsCropped) return;
+
 
         if (isImages)
         {
-            DebugText("first");
-            var cropImage = _croppingService.CropImage(SelectedImage.Original, cropData.Selection,
+            var cropImage = _croppingService.CropImage(ImageOriginal, cropData.Selection,
                 cropData.CanvasWidth,
                 cropData.CanvasHeight);
             ImageOriginal = cropImage;
@@ -113,7 +117,6 @@ public partial class MainViewModel : ObservableObject
             return;
         }
 
-        DebugText("secons");
 
         var croppedFrame = _croppingService.CropImage(
             ImageOriginal,
@@ -219,8 +222,8 @@ public partial class MainViewModel : ObservableObject
         {
             if (dialog.FolderName != null)
             {
-                OutputPath = dialog.FolderName;
-                DebugText($"Output folder {OutputPath}");
+                OutputFolder = dialog.FolderName;
+                DebugText($"Output folder {OutputFolder}");
             }
             else
             {
@@ -255,7 +258,6 @@ public partial class MainViewModel : ObservableObject
     }
 
 
-
     [RelayCommand]
     private void SaveBut()
     {
@@ -282,6 +284,39 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void GenerateButton()
     {
-        DebugText("Generate button");
+        if (OutputFolder == null)
+        {
+            MessageBox.Show("Choose output folder!");
+            return;
+        }
+
+        if (ResolutionWidth == null | ResolutionHeight == null)
+        {
+            DebugText("Enter Resolution!");
+            return;
+        }
+
+        int w = int.Parse(ResolutionWidth), h = int.Parse(ResolutionHeight);
+        if (w < 512 | h < 512 & w > 4096 | h > 4096)
+        {
+            w = 1024;
+            h = 1024;
+            SetDefaultResolution();
+            DebugText("Incorrect resolution \n Valid 512-4096 \n Install default 1024x1024");
+        }
+
+
+        DebugText($"W: {w},  H: {h}");
+        DebugText($"Generate to {OutputFolder}");
+
+        _imageSaver.Generate(CroppedImages, NewFileName, OutputFolder, new Resolution(w, h));
+        DebugText("Generated!");
+    }
+
+
+    private void SetDefaultResolution()
+    {
+        ResolutionWidth = DEFAULT_RESOLUTION;
+        ResolutionHeight = DEFAULT_RESOLUTION;
     }
 }
