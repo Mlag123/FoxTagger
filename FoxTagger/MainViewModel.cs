@@ -97,7 +97,7 @@ public partial class MainViewModel : ObservableObject
     private void CropCompleted(CropBehavior.CropResult cropData)
     {
         bool isImages = false;
-        if (SelectedImage != null)
+        if (SelectedImage != null && SelectedImage.IsImages)
         {
             isImages = true;
         }
