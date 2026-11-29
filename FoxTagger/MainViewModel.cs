@@ -66,8 +66,7 @@ public partial class MainViewModel : ObservableObject
     private string DEFAULT_RESOLUTION = "1024";
     private String imagePathSource;
 
-
-    private string currentVersion = "1.0.4.* EXPERIMENTAL";
+    
 
 
     public string OutputFolder { get; set; }

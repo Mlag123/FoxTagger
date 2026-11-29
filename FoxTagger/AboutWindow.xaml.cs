@@ -6,7 +6,7 @@ namespace kohya_ss_workspace_WPFver;
 
 public partial class AboutWindow : MetroWindow
 {
-    public string Version => "v.1.0.4.* Experimental" ;
+    public string Version => "v.1.0.4.3 Unstable" ;
 
     public AboutWindow()
     {
