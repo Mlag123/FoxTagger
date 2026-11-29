@@ -1,6 +1,6 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "kohya-ss_workspace_WPFver", "kohya-ss_workspace_WPFver\kohya-ss_workspace_WPFver.csproj", "{967E8822-8B7B-49BC-B640-C7D044F199F8}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FoxTagger", "FoxTagger\FoxTagger.csproj", "{967E8822-8B7B-49BC-B640-C7D044F199F8}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

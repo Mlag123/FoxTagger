@@ -12,7 +12,7 @@ This program is designed to simplify working with images and videos, preparing a
 
 ## Dependencies
 
-.NET 10.0 (Windows)
+.NET 8.0 (Windows)
 
 Windows 10/11 x64
 

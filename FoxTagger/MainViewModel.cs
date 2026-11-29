@@ -1,0 +1,322 @@
+﻿using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Drawing;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media.Imaging;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using kohya_ss_workspace_WPFver.Behaviors;
+using kohya_ss_workspace_WPFver.Logic;
+using kohya_ss_workspace_WPFver.Service;
+using Microsoft.Win32;
+using Image = System.Windows.Controls.Image;
+
+namespace kohya_ss_workspace_WPFver;
+
+public partial class MainViewModel : ObservableObject
+{
+    private readonly WindowService _windowService;
+
+    private readonly ImageEditorService _imageEditorService;
+
+    private readonly CroppingService _croppingService;
+
+    private readonly ImageSaver _imageSaver;
+    public CropBehavior SelectionRect { get; } = new();
+
+    public PawsRenderingService PawsService { get; }
+
+
+    public MainViewModel(WindowService windowService, ImageEditorService imageEditorService,
+        PawsRenderingService pawsRenderingService, CroppingService croppingService, ImageSaver imageSaver)
+    {
+        _windowService = windowService;
+        _imageEditorService = imageEditorService;
+        PawsService = pawsRenderingService;
+        _croppingService = croppingService;
+        _imageSaver = imageSaver;
+    }
+
+
+    [ObservableProperty] private string _prompt;
+
+    [ObservableProperty] private string resolutionWidth;
+
+    [ObservableProperty] private string resolutionHeight;
+
+    [ObservableProperty] private BitmapSource imageOriginal;
+
+    public ObservableCollection<ImageWork> CroppedImages { get; } = new();
+    [ObservableProperty] private string consoleLog = string.Empty;
+    [ObservableProperty] private string videoTimelineText = "00:00    res:0:0";
+
+    [ObservableProperty] private int progressValue;
+    [ObservableProperty] private int progressMax;
+    [ObservableProperty] private bool isGenerating;
+
+    //new
+    [ObservableProperty] private double _currentSeconds;
+    [ObservableProperty] private double _videoDuration;
+    [ObservableProperty] private ImageWork? _selectedImage;
+
+
+    [ObservableProperty] private String newFileName;
+
+    private string DEFAULT_RESOLUTION = "1024";
+    private String imagePathSource;
+
+
+    private string currentVersion = "1.0.4.* EXPERIMENTAL";
+
+
+    public string OutputFolder { get; set; }
+
+    public string FolderToSource { get; set; }
+
+
+    public MainViewModel()
+    {
+    }
+
+
+    partial void OnCurrentSecondsChanged(double value)
+    {
+        if (VideoDuration <= 0) return;
+
+        var frame = _imageEditorService.GetFrameFromSeconds(value);
+        if (frame != null)
+        {
+            ImageOriginal = frame;
+            UpdateTimeline(value, frame);
+        }
+    }
+
+
+    [RelayCommand]
+    private void CropCompleted(CropBehavior.CropResult cropData)
+    {
+        bool isImages = false;
+        if (SelectedImage != null)
+        {
+            isImages = true;
+        }
+
+        if (ImageOriginal == null) return;
+        //  if (SelectedImage.IsCropped) return;
+
+
+        if (isImages)
+        {
+            var cropImage = _croppingService.CropImage(ImageOriginal, cropData.Selection,
+                cropData.CanvasWidth,
+                cropData.CanvasHeight);
+            ImageOriginal = cropImage;
+            SelectedImage.IsCropped = true;
+            SelectedImage.Cropped = cropImage;
+            return;
+        }
+
+
+        var croppedFrame = _croppingService.CropImage(
+            ImageOriginal,
+            cropData.Selection,
+            cropData.CanvasWidth,
+            cropData.CanvasHeight
+        );
+
+        var croppedImageWork = new ImageWork()
+        {
+            Original = ImageOriginal,
+            Cropped = croppedFrame,
+            PromptText = Prompt ?? string.Empty,
+            IsCropped = true,
+            Seconds = VideoDuration > 0 ? CurrentSeconds : -1
+        };
+        ImageOriginal = croppedFrame;
+        CroppedImages.Add(croppedImageWork);
+    }
+
+    public void UpdateTimeline(double seconds, BitmapSource image)
+    {
+        if (image == null) return;
+
+        int minutes = (int)seconds / 60;
+        int secs = (int)seconds % 60;
+        int w = (int)image.Width;
+        int h = (int)image.Height;
+
+        VideoTimelineText = $"{minutes}:{secs}    res:{w}:{h}";
+    }
+
+
+    [RelayCommand]
+    private void ClickAbout()
+    {
+        _windowService.OpenAboutWindow();
+    }
+
+    [RelayCommand]
+    private void GitHubAction()
+    {
+        _windowService.OpenGithub();
+    }
+
+    [RelayCommand]
+    private async Task FolderPicker() //image folder picker
+    {
+        OpenFolderDialog dialog = new OpenFolderDialog
+        {
+            Title = "Choose folder",
+            Multiselect = false
+        };
+        if (dialog.ShowDialog() == true)
+        {
+            imagePathSource = dialog.FolderName;
+
+            CroppedImages.Clear();
+            var images = await _imageEditorService.getAllImagesFromPath(imagePathSource);
+            foreach (var img in images)
+            {
+                CroppedImages.Add(img);
+            }
+
+
+            DebugText($"Images path {imagePathSource}");
+        }
+    }
+
+    [RelayCommand]
+    private void FilePicker()
+    {
+        OpenFileDialog openFileDialog = new OpenFileDialog();
+        openFileDialog.Filter = "Video files (*.mp4)|*.mp4|All files (*.*)|*.*";
+        if (openFileDialog.ShowDialog() == true)
+        {
+            CroppedImages.Clear();
+            FolderToSource = openFileDialog.FileName;
+            VideoDuration = _imageEditorService.LoadVideo(openFileDialog.FileName);
+            CurrentSeconds = 0;
+            ImageOriginal = _imageEditorService.GetFrameFromSeconds(0);
+            UpdateTimeline(0, ImageOriginal);
+            DebugText($"Loaded: {openFileDialog.FileName}");
+        }
+    }
+
+
+    public void DebugText(string text)
+    {
+        ConsoleLog += $" {text}{Environment.NewLine}";
+    }
+
+
+    [RelayCommand]
+    private void OutputPicker()
+    {
+        OpenFolderDialog dialog = new OpenFolderDialog
+        {
+            Title = "Choose output folder",
+            Multiselect = false
+        };
+        if (dialog.ShowDialog() == true)
+        {
+            if (dialog.FolderName != null)
+            {
+                OutputFolder = dialog.FolderName;
+                DebugText($"Output folder {OutputFolder}");
+            }
+            else
+            {
+                DebugText("Output folder is incorrect");
+            }
+        }
+    }
+
+    partial void OnSelectedImageChanged(ImageWork? value)
+    {
+        if (value == null) return;
+        SelectedImage = value;
+
+
+        if (SelectedImage.IsCropped)
+        {
+            ImageOriginal = SelectedImage.Cropped;
+            Prompt = SelectedImage.PromptText;
+        }
+        else
+        {
+            ImageOriginal = SelectedImage.Original;
+            Prompt = SelectedImage.PromptText;
+        }
+    }
+
+    [RelayCommand]
+    private void ApplyPrompt()
+    {
+        SelectedImage.PromptText = Prompt;
+        DebugText($"Entered Prompt:  {Prompt}");
+    }
+
+
+    [RelayCommand]
+    private void SaveBut()
+    {
+        var savedFrame = _imageEditorService.SaveFrameFromVideo(CurrentSeconds, Prompt);
+        CroppedImages.Add(savedFrame);
+        DebugText($"Save prompt {savedFrame.PromptText}");
+    }
+
+    [RelayCommand]
+    private void RemoveImage()
+    {
+        if (SelectedImage == null)
+        {
+            DebugText("Choose element from list");
+            return;
+        }
+
+        CroppedImages.Remove(SelectedImage);
+        SelectedImage = null;
+        DebugText("Element removed");
+    }
+
+
+    [RelayCommand]
+    private void GenerateButton()
+    {
+        if (OutputFolder == null)
+        {
+            MessageBox.Show("Choose output folder!");
+            return;
+        }
+
+        if (ResolutionWidth == null | ResolutionHeight == null)
+        {
+            DebugText("Enter Resolution!");
+            return;
+        }
+
+        int w = int.Parse(ResolutionWidth), h = int.Parse(ResolutionHeight);
+        if (w < 512 | h < 512 & w > 4096 | h > 4096)
+        {
+            w = 1024;
+            h = 1024;
+            SetDefaultResolution();
+            DebugText("Incorrect resolution \n Valid 512-4096 \n Install default 1024x1024");
+        }
+
+
+        DebugText($"W: {w},  H: {h}");
+        DebugText($"Generate to {OutputFolder}");
+
+        _imageSaver.Generate(CroppedImages, NewFileName, OutputFolder, new Resolution(w, h));
+        DebugText("Generated!");
+    }
+
+
+    private void SetDefaultResolution()
+    {
+        ResolutionWidth = DEFAULT_RESOLUTION;
+        ResolutionHeight = DEFAULT_RESOLUTION;
+    }
+}

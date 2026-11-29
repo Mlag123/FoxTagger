@@ -1,3 +1,3 @@
-rmdir /s /q kohya-ss_workspace_WPFver\bin
-rmdir /s /q kohya-ss_workspace_WPFver\obj
+rmdir /s /q FoxTagger\bin
+rmdir /s /q FoxTagger\obj
 pause
