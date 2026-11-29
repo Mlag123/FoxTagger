@@ -1,4 +1,5 @@
-# Video/Image Dataset-Tagger. Kohya-ss Workspace 
+# Fox Tagger
+## Video/Image Dataset-Tagger
 
 ![fox](docs/images/ico_mascote.png)
 
@@ -23,7 +24,7 @@ Windows 10/11 x64
 
 * Download realese zip archive, unzip it in a convenient location.
 
-* Start `kohya-ss_workspace_WPFver.exe`
+* Start `FoxTagger.exe`
 
 * Depending on your needs, select `VIDEO PICKER`. If it is a folder containing images, select `IMAGES PICKER`.
 
