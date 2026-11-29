@@ -1,3 +1,3 @@
 @echo off
-dotnet run --project kohya-ss_workspace_WPFver\kohya-ss_workspace_WPFver.csproj -c Debug
+dotnet run --project FoxTagger\FoxTagger.csproj -c Debug
 pause
