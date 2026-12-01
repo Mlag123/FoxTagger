@@ -109,7 +109,7 @@
                 </MenuItem>
             </Menu>
 
-            <Grid Grid.Row="1" ShowGridLines="True">
+            <Grid Grid.Row="1" ShowGridLines="False">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="2*"></RowDefinition>
                     <RowDefinition Height="0.1*"></RowDefinition>
@@ -122,7 +122,7 @@
                         <RowDefinition Height="1*"></RowDefinition>
                     </Grid.RowDefinitions>
 
-                    <Grid Grid.Row="0" Grid.Column="0" ShowGridLines="True">
+                    <Grid Grid.Row="0" Grid.Column="0" ShowGridLines="False">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="1*"></ColumnDefinition>
                             <ColumnDefinition Width="3*"></ColumnDefinition>
@@ -243,7 +243,7 @@
                             </Button>
                         </Grid>
 
-                        <Grid Grid.Row="1" Grid.Column="0" ShowGridLines="True">
+                        <Grid Grid.Row="1" Grid.Column="0" ShowGridLines="False">
                             <Grid.RowDefinitions>
                                 <RowDefinition></RowDefinition>
                                 <RowDefinition></RowDefinition>
@@ -275,7 +275,7 @@
                             IsEnabled="True" Visibility="Visible">
                     </Button>
 
-                    <Grid Grid.Column="0" ShowGridLines="True">
+                    <Grid Grid.Column="0" ShowGridLines="False">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition></ColumnDefinition>
                             <ColumnDefinition></ColumnDefinition>
@@ -300,7 +300,7 @@
                                                Margin="10,0"
                                                Visibility="{Binding IsGenerating, Converter={StaticResource BoolToVis}}" />
 
-                    <Grid Grid.Column="4" ShowGridLines="True">
+                    <Grid Grid.Column="4" ShowGridLines="False">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition></ColumnDefinition>
                             <ColumnDefinition></ColumnDefinition>
