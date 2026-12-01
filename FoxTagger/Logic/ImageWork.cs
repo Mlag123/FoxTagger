@@ -7,11 +7,10 @@ namespace kohya_ss_workspace_WPFver.Logic;
 public partial class ImageWork : ObservableObject 
 {
     public double Seconds { get; set; }
-    public bool IsImages { get; set; }
+    public bool IsImage { get; set; }
     public string SourceFileImageName { get; set; }
     public string FilePath { get; set; }
 
-    // Для свойств, которые меняются в процессе работы и должны обновлять UI:
     [ObservableProperty]
     private BitmapSource _original;
 
