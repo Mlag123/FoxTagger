@@ -9,8 +9,8 @@ namespace kohya_ss_workspace_WPFver.Utils;
 
 public class Saver
 {
-    private string ORIGINAL = "_original_";
-    private string CROPPED = "_cropped_";
+    private string ORIGINAL = "/original_";
+    private string CROPPED = "/cropped_";
     private string PNG_FORMAT = ".png";
 
 

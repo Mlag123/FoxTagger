@@ -159,8 +159,22 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void SaveAs()
     {
-        DebugText("test!");
-        _saver.SaveAs(CroppedImages, "C:/test_/", "testName");
+        OpenFolderDialog dialog = new OpenFolderDialog()
+        {
+            Title = "Save As...",
+            Multiselect = false
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            if (CroppedImages.Count <= 0)
+            {
+                DebugText($"No images");
+                return;
+            }
+
+            _saver.SaveAs(CroppedImages, dialog.FolderName, NewFileName);
+        }
     }
 
     [RelayCommand]
