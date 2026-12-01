@@ -103,7 +103,7 @@
             <Menu Grid.Row="0">
                 <MenuItem Header="Info">
                     <MenuItem Header="Open"></MenuItem>
-                    <MenuItem Header="Save as"></MenuItem>
+                    <MenuItem Header="Save as" Command="{Binding SaveAsCommand}"></MenuItem>
                     <MenuItem Header="About" Command="{Binding ClickAboutCommand}" />
                     <MenuItem Header="GitHub" Command="{Binding GitHubActionCommand}"/>
                 </MenuItem>

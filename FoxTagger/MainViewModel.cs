@@ -9,6 +9,7 @@ using CommunityToolkit.Mvvm.Input;
 using kohya_ss_workspace_WPFver.Behaviors;
 using kohya_ss_workspace_WPFver.Logic;
 using kohya_ss_workspace_WPFver.Service;
+using kohya_ss_workspace_WPFver.Utils;
 using Microsoft.Win32;
 using Image = System.Windows.Controls.Image;
 
@@ -26,6 +27,8 @@ public partial class MainViewModel : ObservableObject
     public CropBehavior SelectionRect { get; } = new();
 
     public PawsRenderingService PawsService { get; }
+
+    private readonly Saver _saver = new();
 
 
     public MainViewModel(WindowService windowService, ImageEditorService imageEditorService,
@@ -94,7 +97,7 @@ public partial class MainViewModel : ObservableObject
     private void CropCompleted(CropBehavior.CropResult cropData)
     {
         bool isImages = false;
-        if (SelectedImage != null && SelectedImage.IsImages)
+        if (SelectedImage != null && SelectedImage.IsImage)
         {
             isImages = true;
         }
@@ -151,6 +154,13 @@ public partial class MainViewModel : ObservableObject
     private void ClickAbout()
     {
         _windowService.OpenAboutWindow();
+    }
+
+    [RelayCommand]
+    private void SaveAs()
+    {
+        DebugText("test!");
+        _saver.SaveAs(CroppedImages, "C:/test_/", "testName");
     }
 
     [RelayCommand]
