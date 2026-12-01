@@ -37,7 +37,7 @@ public class ImageEditorService
         var frame = _frameExtractor.GetFrameAsBitmapSource(seconds);
         var _imageWork = new ImageWork()
         {
-            IsImages = false,
+            IsImage = false,
             IsCropped = false,
             Original = frame,
             Seconds = seconds,
@@ -60,7 +60,7 @@ public class ImageEditorService
             {
                 IsCropped = false,
                 Original = bitmapSource,
-                IsImages = true,
+                IsImage = true,
                 SourceFileImageName =  Path.GetFileName(p)
             };
             imageWorks.Add(imageWork);
