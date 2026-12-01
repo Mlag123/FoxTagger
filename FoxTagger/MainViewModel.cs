@@ -66,8 +66,6 @@ public partial class MainViewModel : ObservableObject
     private string DEFAULT_RESOLUTION = "1024";
     private String imagePathSource;
 
-    
-
 
     public string OutputFolder { get; set; }
 
@@ -293,6 +291,12 @@ public partial class MainViewModel : ObservableObject
         {
             DebugText("Enter Resolution!");
             return;
+        }
+
+        if (string.IsNullOrEmpty(NewFileName))
+        {
+            DebugText("File name is empty. Default 'untitled'");
+            NewFileName = "untitled";
         }
 
         int w = int.Parse(ResolutionWidth), h = int.Parse(ResolutionHeight);
