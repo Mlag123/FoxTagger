@@ -157,7 +157,7 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void SaveAs()
+    private async Task SaveAs()
     {
         OpenFolderDialog dialog = new OpenFolderDialog()
         {
@@ -173,7 +173,19 @@ public partial class MainViewModel : ObservableObject
                 return;
             }
 
-            _saver.SaveAs(CroppedImages, dialog.FolderName, NewFileName);
+            await _saver.SaveAs(CroppedImages, dialog.FolderName, NewFileName);
+        }
+    }
+
+    //test Code
+    [RelayCommand]
+    private async Task OpenAs()
+    {
+        OpenFileDialog openFileDialog = new OpenFileDialog();
+        openFileDialog.Filter = "Json files (*.json)|*.json|All files (*.*)|*.*";
+        if (openFileDialog.ShowDialog() == true)
+        {
+            
         }
     }
 
