@@ -102,7 +102,7 @@
 
             <Menu Grid.Row="0">
                 <MenuItem Header="File">
-                    <MenuItem Header="Open"></MenuItem>
+                    <MenuItem Header="Open" Command="{Binding OpenAsCommand}"></MenuItem>
                     <MenuItem Header="Save as" Command="{Binding SaveAsCommand}"></MenuItem>
                     <MenuItem Header="Options"></MenuItem>
 
