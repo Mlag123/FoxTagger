@@ -12,6 +12,15 @@ public class Saver
     private string ORIGINAL = "/original_";
     private string CROPPED = "/cropped_";
     private string PNG_FORMAT = ".png";
+    private static readonly JsonSerializerOptions _jsonOptions = new() { WriteIndented = true };
+
+
+    public async Task<ProjectState> OpenSave(string path)
+    {
+        string json = File.ReadAllText(path);
+        ProjectState projectState = JsonSerializer.Deserialize<ProjectState>(json, _jsonOptions);
+        return projectState;
+    }
 
 
     public async Task SaveAs(ObservableCollection<ImageWork> images, string outputPath, string NewfileName)
@@ -55,19 +64,14 @@ public class Saver
             Images = imageWorkStates
         };
 
-        string json = JsonSerializer.Serialize(projectState, new JsonSerializerOptions()
-        {
-            WriteIndented = true
-        });
-        
+        string json = JsonSerializer.Serialize(projectState, _jsonOptions);
+
         string jsonPath = Path.Combine(outputPath, "project.json");
         await File.WriteAllTextAsync(jsonPath, json);
-        
     }
 
     private void SavePicture(BitmapSource source, string path)
     {
-
         try
         {
             PngBitmapEncoder encoder = new PngBitmapEncoder();
@@ -77,10 +81,9 @@ public class Saver
                 encoder.Save(stream);
             }
         }
-        catch (Exception  e)
+        catch (Exception e)
         {
             MessageBox.Show(e.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
-       
     }
 }
