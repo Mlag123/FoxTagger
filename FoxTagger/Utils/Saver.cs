@@ -3,9 +3,9 @@ using System.IO;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Media.Imaging;
-using kohya_ss_workspace_WPFver.Logic;
+using FoxTagger.Logic;
 
-namespace kohya_ss_workspace_WPFver.Utils;
+namespace FoxTagger.Utils;
 
 public class Saver
 {

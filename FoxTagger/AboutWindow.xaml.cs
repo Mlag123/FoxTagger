@@ -2,7 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using MahApps.Metro.Controls;
 
-namespace kohya_ss_workspace_WPFver;
+namespace FoxTagger;
 
 public partial class AboutWindow : MetroWindow
 {

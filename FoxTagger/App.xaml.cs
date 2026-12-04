@@ -2,11 +2,11 @@
 using System.Data;
 using System.IO;
 using System.Windows;
-using kohya_ss_workspace_WPFver.Logic;
-using kohya_ss_workspace_WPFver.Service;
+using FoxTagger.Logic;
+using FoxTagger.Service;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace kohya_ss_workspace_WPFver;
+namespace FoxTagger;
 
 /// <summary>
 /// Interaction logic for App.xaml

@@ -6,14 +6,14 @@ using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using kohya_ss_workspace_WPFver.Behaviors;
-using kohya_ss_workspace_WPFver.Logic;
-using kohya_ss_workspace_WPFver.Service;
-using kohya_ss_workspace_WPFver.Utils;
+using FoxTagger.Behaviors;
+using FoxTagger.Logic;
+using FoxTagger.Service;
+using FoxTagger.Utils;
 using Microsoft.Win32;
 using Image = System.Windows.Controls.Image;
 
-namespace kohya_ss_workspace_WPFver;
+namespace FoxTagger;
 
 public partial class MainViewModel : ObservableObject
 {

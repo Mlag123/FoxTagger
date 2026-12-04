@@ -1,4 +1,4 @@
-﻿namespace kohya_ss_workspace_WPFver.Ai;
+﻿namespace FoxTagger.Ai;
 
 public class Dxdiag
 {

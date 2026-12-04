@@ -1,7 +1,7 @@
-﻿<Application x:Class="kohya_ss_workspace_WPFver.App"
+﻿<Application x:Class="FoxTagger.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:kohya_ss_workspace_WPFver">
+             xmlns:local="clr-namespace:FoxTagger">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>

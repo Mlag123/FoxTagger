@@ -1,7 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Media.Imaging;
 
-namespace kohya_ss_workspace_WPFver.Logic;
+namespace FoxTagger.Logic;
 
 public class CropManager
 {

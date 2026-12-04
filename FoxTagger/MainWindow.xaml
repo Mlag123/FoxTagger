@@ -1,16 +1,16 @@
-﻿<Controls:MetroWindow x:Class="kohya_ss_workspace_WPFver.MainWindow"
+﻿<Controls:MetroWindow x:Class="FoxTagger.MainWindow"
                       Icon="pack://application:,,,/favicon.ico"
                       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-                      xmlns:local="clr-namespace:kohya_ss_workspace_WPFver"
+                      xmlns:local="clr-namespace:FoxTagger"
                       xmlns:Controls="http://metro.mahapps.com/winfx/xaml/controls"
                       mc:Ignorable="d"
                       Title="Fox Tagger" Height="720" Width="1280"
 
                       xmlns:i="clr-namespace:Microsoft.Xaml.Behaviors;assembly=Microsoft.Xaml.Behaviors"
-                      xmlns:behaviors="clr-namespace:kohya_ss_workspace_WPFver.Behaviors"
+                      xmlns:behaviors="clr-namespace:FoxTagger.Behaviors"
                       xmlns:visualBasic="clr-namespace:Microsoft.VisualBasic;assembly=Microsoft.VisualBasic.Core">
 
 

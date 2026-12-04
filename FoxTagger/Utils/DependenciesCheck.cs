@@ -2,7 +2,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 
-namespace kohya_ss_workspace_WPFver.Utils;
+namespace FoxTagger.Utils;
 
 public static class DependenciesCheck
 {

@@ -1,6 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace kohya_ss_workspace_WPFver.Logic;
+namespace FoxTagger.Logic;
 
 public partial  class PawItem : ObservableObject
 {

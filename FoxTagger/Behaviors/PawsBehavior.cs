@@ -1,10 +1,10 @@
 ﻿using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
-using kohya_ss_workspace_WPFver.Service;
+using FoxTagger.Service;
 using Microsoft.Xaml.Behaviors;
 
-namespace kohya_ss_workspace_WPFver.Behaviors;
+namespace FoxTagger.Behaviors;
 
 public class PawsBehavior : Behavior<FrameworkElement>
 {

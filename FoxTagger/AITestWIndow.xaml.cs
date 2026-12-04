@@ -1,7 +1,6 @@
 ﻿using System.Windows;
-using kohya_ss_workspace_WPFver.Ai;
 
-namespace kohya_ss_workspace_WPFver;
+namespace FoxTagger;
 
 public partial class AITestWIndow : Window
 {

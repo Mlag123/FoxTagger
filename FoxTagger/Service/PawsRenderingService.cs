@@ -1,8 +1,8 @@
 ﻿using System.Collections.ObjectModel;
 using System.Windows;
-using kohya_ss_workspace_WPFver.Logic;
+using FoxTagger.Logic;
 
-namespace kohya_ss_workspace_WPFver.Service;
+namespace FoxTagger.Service;
 
 public class PawsRenderingService
 {

@@ -12,15 +12,14 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using kohya_ss_workspace_WPFver.Ai;
-using kohya_ss_workspace_WPFver.Logic;
-using kohya_ss_workspace_WPFver.Utils;
+using FoxTagger.Logic;
+using FoxTagger.Utils;
 using MahApps.Metro.Controls;
 using Microsoft.Win32;
 using Point = System.Windows.Point;
 
 
-namespace kohya_ss_workspace_WPFver;
+namespace FoxTagger;
 
 /// <summary>
 /// Interaction logic for MainWindow.xaml
