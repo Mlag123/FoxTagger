@@ -219,6 +219,16 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
+    private void ResetState()
+    {
+        CurrentSeconds = 0;
+        VideoDuration = 0.0;
+        CroppedImages.Clear();
+        NewFileName = "";
+        ResolutionWidth = "1024";
+        ResolutionHeight = "1024";
+    }
+
     [RelayCommand]
     private async Task FilePicker()
     {
