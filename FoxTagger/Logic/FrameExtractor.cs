@@ -84,6 +84,23 @@ public class FrameExtractor : IDisposable
         });
     }
 
+    public static BitmapImage? LoadBitmap(string? filepath)
+    {
+        if (string.IsNullOrWhiteSpace(filepath) || !File.Exists(filepath))
+        {
+            return null;
+        }
+
+        var bitmap = new BitmapImage();
+        bitmap.BeginInit();
+        bitmap.CacheOption = BitmapCacheOption.OnLoad;
+        bitmap.UriSource = new Uri(Path.GetFullPath(filepath), UriKind.Absolute);
+        bitmap.EndInit();
+        bitmap.Freeze();
+        return bitmap;
+    }
+
+    
     public double getDuration()
     {
         lock (_lock)
