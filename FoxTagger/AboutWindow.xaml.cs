@@ -6,7 +6,7 @@ namespace FoxTagger;
 
 public partial class AboutWindow : MetroWindow
 {
-    public string Version => "v.1.0.4.3 Unstable" ;
+    public string Version => "v.1.0.4.3 Stable" ;
 
     public AboutWindow()
     {
