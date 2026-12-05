@@ -11,6 +11,7 @@
 
                       xmlns:i="clr-namespace:Microsoft.Xaml.Behaviors;assembly=Microsoft.Xaml.Behaviors"
                       xmlns:behaviors="clr-namespace:FoxTagger.Behaviors"
+                      AllowDrop="true"
                       xmlns:visualBasic="clr-namespace:Microsoft.VisualBasic;assembly=Microsoft.VisualBasic.Core">
 
     <i:Interaction.Triggers>
@@ -230,12 +231,14 @@
                                 <ColumnDefinition></ColumnDefinition>
                             </Grid.ColumnDefinitions>
 
-                            <TextBox Text="{Binding ResolutionWidth , UpdateSourceTrigger=PropertyChanged}" Grid.Column="0" Margin="2"
+                            <TextBox Text="{Binding ResolutionWidth , UpdateSourceTrigger=PropertyChanged}"
+                                     Grid.Column="0" Margin="2"
 
                                      Controls:TextBoxHelper.Watermark="Resolution W">
 
                             </TextBox>
-                            <TextBox Grid.Column="1" Text="{Binding ResolutionHeight , UpdateSourceTrigger=PropertyChanged}" Margin="2"
+                            <TextBox Grid.Column="1"
+                                     Text="{Binding ResolutionHeight , UpdateSourceTrigger=PropertyChanged}" Margin="2"
                                      Controls:TextBoxHelper.Watermark="Resolution H">
                             </TextBox>
                         </Grid>
@@ -265,7 +268,7 @@
                                 </TextBox.InputBindings>
                             </TextBox>
                             <Button Grid.Row="1" Command="{Binding SaveButCommand}"
-                                    Content="Save Picture And Prompt">
+                                    Content="Save Picture">
                             </Button>
                         </Grid>
 
@@ -282,7 +285,7 @@
 
                         <TextBox Grid.Column="2" IsReadOnly="True"
                                  Text="{Binding ConsoleLog}" Grid.Row="1" Padding="0" BorderThickness="0"
-                                 Controls:TextBoxHelper.Watermark="Console View">
+                                 Controls:TextBoxHelper.Watermark="Console View" AcceptsReturn="True" TextWrapping="Wrap" IsReadOnlyCaretVisible="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         </TextBox>
                     </Grid>
                 </Grid>
@@ -297,7 +300,7 @@
                         <ColumnDefinition></ColumnDefinition>
                     </Grid.ColumnDefinitions>
 
-                    <Button Grid.Column="2" Command="{Binding GenerateButtonCommand}" Content="GENERATE!"
+                    <Button Grid.Column="2" Command="{Binding GenerateButtonCommand}" Content="Generate"
                             IsEnabled="True" Visibility="Visible">
                     </Button>
 
@@ -306,18 +309,10 @@
                             <ColumnDefinition></ColumnDefinition>
                             <ColumnDefinition></ColumnDefinition>
                         </Grid.ColumnDefinitions>
-                        <Button Grid.Column="0" Command="{Binding FilePickerCommand}"
-                                Content="Video Picker">
-                        </Button>
-                        <Button Grid.Column="1" Command="{Binding FolderPickerCommand}"
-                                Content="Images Picker">
-                        </Button>
                     </Grid>
 
                     <Button Grid.Column="4" Visibility="Collapsed" Content="Crop"></Button>
-                    <Button Grid.Column="1" Command="{Binding OutputPickerCommand}"
-                            Content="Output Folder Picker">
-                    </Button>
+                  
 
                     <Controls:MetroProgressBar Grid.Column="3"
                                                Value="{Binding ProgressValue}"

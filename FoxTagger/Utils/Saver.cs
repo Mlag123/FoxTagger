@@ -82,8 +82,7 @@ public class Saver
         {
             string original_output = Path.Combine(_path, ORIGINAL + _newfileName + "_" + i + PNG_FORMAT);
             string cropped_output = Path.Combine(_path, CROPPED + _newfileName + "_" + i + PNG_FORMAT);
-            // string original_output = $"{_path}{ORIGINAL}_{i}{PNG_FORMAT}";
-            //string cropped_output = $"{_path}{CROPPED}_{i}{PNG_FORMAT}";
+
 
 
             if (_images[i].IsCropped)

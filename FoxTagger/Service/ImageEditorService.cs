@@ -14,6 +14,13 @@ public class ImageEditorService
 
     private string _videoPath;
 
+    string[] supportedExtensions =
+    {
+        ".png", ".jpg", ".jpeg", ".bmp",
+        ".gif", ".tif", ".tiff",
+        ".webp"
+    };
+
     public ImageEditorService()
     {
     }
@@ -51,10 +58,15 @@ public class ImageEditorService
 
     public async Task<ObservableCollection<ImageWork>> getAllImagesFromPath(string path)
     {
-        string[] paths = Directory.GetFiles(path, "*.png", SearchOption.AllDirectories);
+        string[] paths = Directory
+            .GetFiles(path, "*.*", SearchOption.AllDirectories)
+            .Where(file => supportedExtensions.Contains(
+                Path.GetExtension(file),
+                StringComparer.OrdinalIgnoreCase))
+            .ToArray();
         ObservableCollection<ImageWork> imageWorks = new ObservableCollection<ImageWork>();
         ImageWork imageWork;
-        BitmapSource bitmapSource;
+        
         foreach (string p in paths)
         {
 
@@ -68,7 +80,7 @@ public class ImageEditorService
             imageWork = new ImageWork()
             {
                 IsCropped = false,
-                Original = bitmapSource,
+                Original = BitmapImage,
                 IsImage = true,
                 SourceFileImageName = Path.GetFileName(p)
             };
@@ -76,5 +88,10 @@ public class ImageEditorService
         }
 
         return imageWorks;
+    }
+
+    public void Dispose()
+    {
+        _frameExtractor.Dispose();
     }
 }
