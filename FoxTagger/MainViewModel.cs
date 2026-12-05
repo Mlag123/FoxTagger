@@ -236,6 +236,12 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
+    private async Task LoadVideo(string path)
+    {
+        DebugText($"{_imageEditorService.LoadVideo(path)}");
+        VideoDuration = _imageEditorService.LoadVideo(path);
+        ImageOriginal = await _imageEditorService.GetFrameFromSeconds(0);
+    }
 
     public void DebugText(string text)
     {
