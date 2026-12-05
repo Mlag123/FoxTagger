@@ -24,18 +24,19 @@ public class ImageEditorService
         return _frameExtractor.getDuration();
     }
 
-    public BitmapSource? GetFrameFromSeconds(double seconds)
+    public async Task<BitmapSource?> GetFrameFromSeconds(double seconds)
     {
-        return _frameExtractor.GetFrameAsBitmapSource(seconds);
+        var frame = await _frameExtractor.GetFrameAsBitmapSource(seconds);
+        return frame;
     }
 
     public void CroppingImage()
     {
     }
 
-    public ImageWork? SaveFrameFromVideo(double seconds, string prompt)
+    public async Task<ImageWork?> SaveFrameFromVideo(double seconds, string prompt)
     {
-        var frame = _frameExtractor.GetFrameAsBitmapSource(seconds);
+        var frame = await _frameExtractor.GetFrameAsBitmapSource(seconds);
         var _imageWork = new ImageWork()
         {
             IsImage = false,
@@ -56,17 +57,17 @@ public class ImageEditorService
         BitmapSource bitmapSource;
         foreach (string p in paths)
         {
-            bitmapSource = new  BitmapImage(new Uri(p));
+            bitmapSource = new BitmapImage(new Uri(p));
             imageWork = new ImageWork()
             {
                 IsCropped = false,
                 Original = bitmapSource,
                 IsImage = true,
-                SourceFileImageName =  Path.GetFileName(p)
+                SourceFileImageName = Path.GetFileName(p)
             };
             imageWorks.Add(imageWork);
         }
-        
+
         return imageWorks;
     }
 }

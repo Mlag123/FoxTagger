@@ -80,11 +80,11 @@ public partial class MainViewModel : ObservableObject
     }
 
 
-    partial void OnCurrentSecondsChanged(double value)
+    async partial void OnCurrentSecondsChanged(double value)
     {
         if (VideoDuration <= 0) return;
 
-        var frame = _imageEditorService.GetFrameFromSeconds(value);
+        var frame = await _imageEditorService.GetFrameFromSeconds(value);
         if (frame != null)
         {
             ImageOriginal = frame;
@@ -185,7 +185,7 @@ public partial class MainViewModel : ObservableObject
         openFileDialog.Filter = "Json files (*.json)|*.json|All files (*.*)|*.*";
         if (openFileDialog.ShowDialog() == true)
         {
-            
+            var a = _saver.OpenSave(openFileDialog.FileName);
         }
     }
 
@@ -220,7 +220,7 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void FilePicker()
+    private async Task FilePicker()
     {
         OpenFileDialog openFileDialog = new OpenFileDialog();
         openFileDialog.Filter = "Video files (*.mp4)|*.mp4|All files (*.*)|*.*";
@@ -230,7 +230,7 @@ public partial class MainViewModel : ObservableObject
             FolderToSource = openFileDialog.FileName;
             VideoDuration = _imageEditorService.LoadVideo(openFileDialog.FileName);
             CurrentSeconds = 0;
-            ImageOriginal = _imageEditorService.GetFrameFromSeconds(0);
+            ImageOriginal = await _imageEditorService.GetFrameFromSeconds(0);
             UpdateTimeline(0, ImageOriginal);
             DebugText($"Loaded: {openFileDialog.FileName}");
         }
@@ -292,9 +292,9 @@ public partial class MainViewModel : ObservableObject
 
 
     [RelayCommand]
-    private void SaveBut()
+    private async Task SaveBut()
     {
-        var savedFrame = _imageEditorService.SaveFrameFromVideo(CurrentSeconds, Prompt);
+        var savedFrame = await _imageEditorService.SaveFrameFromVideo(CurrentSeconds, Prompt);
         CroppedImages.Add(savedFrame);
         DebugText($"Save prompt {savedFrame.PromptText}");
     }

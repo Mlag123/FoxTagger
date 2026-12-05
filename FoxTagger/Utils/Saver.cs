@@ -17,17 +17,16 @@ public class Saver
 
     public async Task<ProjectState> OpenSave(string path)
     {
-        string json = File.ReadAllText(path);
-        ProjectState projectState = JsonSerializer.Deserialize<ProjectState>(json, _jsonOptions);
-        return projectState;
+        await using var stream = File.OpenRead(path);
+        ProjectState projectState = JsonSerializer.Deserialize<ProjectState>(stream, _jsonOptions);
+        return projectState ?? throw new JsonException("Failed to deserialize project.json");
     }
 
 
     public async Task SaveAs(ObservableCollection<ImageWork> images, string outputPath, string NewfileName)
     {
         List<ImageWorkState> imageWorkStates = new List<ImageWorkState>();
-        if (!Directory.Exists(outputPath))
-            Directory.CreateDirectory(outputPath);
+        Directory.CreateDirectory(outputPath);
 
         for (int i = 0; i < images.Count; i++)
         {
