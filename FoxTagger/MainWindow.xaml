@@ -13,6 +13,22 @@
                       xmlns:behaviors="clr-namespace:FoxTagger.Behaviors"
                       xmlns:visualBasic="clr-namespace:Microsoft.VisualBasic;assembly=Microsoft.VisualBasic.Core">
 
+    <i:Interaction.Triggers>
+        <i:EventTrigger EventName="DragEnter">
+            <i:InvokeCommandAction Command="{Binding DragEnterCommand}" PassEventArgsToCommand="True" />
+
+        </i:EventTrigger>
+        <i:EventTrigger EventName="Drop">
+            <i:InvokeCommandAction Command="{Binding DragDropCommand}" PassEventArgsToCommand="True" />
+
+        </i:EventTrigger>
+    </i:Interaction.Triggers>
+    
+    <Window.InputBindings>
+    <KeyBinding Key="S" Modifiers="Control" Command="{Binding SaveAsCommand}"/>
+    <KeyBinding Key="O" Modifiers="Control" Command="{Binding OpenAsCommand}"/>
+
+    </Window.InputBindings>
 
     <Controls:MetroWindow.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
