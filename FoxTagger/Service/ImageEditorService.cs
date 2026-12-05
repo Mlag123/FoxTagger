@@ -57,7 +57,14 @@ public class ImageEditorService
         BitmapSource bitmapSource;
         foreach (string p in paths)
         {
-            bitmapSource = new BitmapImage(new Uri(p));
+
+            BitmapImage BitmapImage = new();
+            BitmapImage.BeginInit();
+            BitmapImage.CacheOption = BitmapCacheOption.OnLoad;
+            BitmapImage.UriSource = new Uri(p);
+            BitmapImage.EndInit();
+
+            BitmapImage.Freeze();
             imageWork = new ImageWork()
             {
                 IsCropped = false,
