@@ -66,7 +66,7 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty] private String newFileName;
 
-    private string DEFAULT_RESOLUTION = "1024";
+    public static string DEFAULT_RESOLUTION = "1024";
     private String imagePathSource;
 
 
@@ -173,11 +173,11 @@ public partial class MainViewModel : ObservableObject
                 return;
             }
 
-            await _saver.SaveAs(CroppedImages, dialog.FolderName, NewFileName);
+            await _saver.SaveAs(CroppedImages, dialog.FolderName, FolderToSource, NewFileName, ResolutionWidth,
+                ResolutionHeight);
         }
     }
 
-    //test Code
     [RelayCommand]
     private async Task OpenAs()
     {
@@ -185,9 +185,24 @@ public partial class MainViewModel : ObservableObject
         openFileDialog.Filter = "Json files (*.json)|*.json|All files (*.*)|*.*";
         if (openFileDialog.ShowDialog() == true)
         {
-            var a = _saver.OpenSave(openFileDialog.FileName);
+            ResetState();
+            var loadState = await _saver.OpenSave(openFileDialog.FileName);
+            if (!(loadState.Images[0].IsImage) && !string.IsNullOrEmpty(loadState.VideoPath))
+            {
+                LoadVideo(loadState.VideoPath);
+            }
+
+            NewFileName = loadState.NewFileName;
+            ResolutionWidth = loadState.ResolutionWidth;
+            ResolutionHeight = loadState.ResolutionHeight;
+
+            foreach (var img in loadState.Images)
+            {
+                CroppedImages.Add(img);
+            }
         }
     }
+
 
     [RelayCommand]
     private void GitHubAction()
@@ -207,7 +222,7 @@ public partial class MainViewModel : ObservableObject
         {
             imagePathSource = dialog.FolderName;
 
-            CroppedImages.Clear();
+            ResetState();
             var images = await _imageEditorService.getAllImagesFromPath(imagePathSource);
             foreach (var img in images)
             {
@@ -238,9 +253,8 @@ public partial class MainViewModel : ObservableObject
         {
             CroppedImages.Clear();
             FolderToSource = openFileDialog.FileName;
-            VideoDuration = _imageEditorService.LoadVideo(openFileDialog.FileName);
+            LoadVideo(openFileDialog.FileName);
             CurrentSeconds = 0;
-            ImageOriginal = await _imageEditorService.GetFrameFromSeconds(0);
             UpdateTimeline(0, ImageOriginal);
             DebugText($"Loaded: {openFileDialog.FileName}");
         }

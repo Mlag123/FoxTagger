@@ -1,11 +1,27 @@
-﻿namespace FoxTagger.Utils;
+﻿using System.Collections.ObjectModel;
+using FoxTagger.Logic;
+
+namespace FoxTagger.Utils;
 
 public class ProjectState
 {
     public string NewFilename { get; set; }
     public string VideoPath { get; set; }
     public string OutputPath { get; set; }
+    public string ResolutionWidth { get; set; }
+    public string ResolutionHeight { get; set; }
+    
     public List<ImageWorkState> Images { get; set; } = new();
+}
+
+public class ProjectStateLoad
+{
+    public string NewFileName { get; set; }
+    public string VideoPath { get; set; }
+    public string OutputPath { get; set; }
+    public string ResolutionWidth { get; set; }
+    public string ResolutionHeight { get; set; }
+    public List<ImageWork> Images { get; set; } = new();
 }
 
 public class ImageWorkState

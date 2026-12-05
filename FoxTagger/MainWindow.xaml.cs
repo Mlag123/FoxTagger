@@ -26,28 +26,12 @@ namespace FoxTagger;
 /// </summary>
 public partial class MainWindow : MetroWindow
 {
-    private string _videoPath;
-    private double _seconds = 0;
-    private ImageSaver _imageSaver;
-    private bool _isDragging = false;
-    private Point _startPoint;
-    private FrameExtractor _frameExtractor;
-    private string _imagesFolderPath;
-    private ImageWork _currentImageWork;
-    private CropManager _cropManager;
-    private MainViewModel _viewModel;
-    private const string DefaultResolution = "512";
-    private ImageWork _selectedImageWork;
-    private bool _isUpdatingFromList = false;
-    private double _sliderZero = 0;
-
-
     public MainWindow()
     {
         RenderOptions.ProcessRenderMode = RenderMode.Default;
 
         InitializeComponent();
         //test code
-      //  DependenciesCheck.IsGitInstalled(out string gitVersion);
+        //  DependenciesCheck.IsGitInstalled(out string gitVersion);
     }
 }
