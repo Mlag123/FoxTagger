@@ -336,7 +336,7 @@ public partial class MainViewModel : ObservableObject
         }
 
         int w = int.Parse(ResolutionWidth), h = int.Parse(ResolutionHeight);
-        if (w < 512 | h < 512 & w > 4096 | h > 4096)
+        if (w < 512 || h < 512 || w > 4096 || h > 4096)
         {
             w = 1024;
             h = 1024;
