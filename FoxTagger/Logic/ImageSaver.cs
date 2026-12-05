@@ -7,7 +7,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace kohya_ss_workspace_WPFver.Logic;
+namespace FoxTagger.Logic;
 
 public class ImageSaver
 {
@@ -67,51 +67,6 @@ public class ImageSaver
     }
 
 
-    /*public void Generate(ObservableCollection<ImageWork> croppedImages, string outputPath, Resolution resolution, Action<int, int> onProgress,string newFileName)
-    {
-        if (string.IsNullOrEmpty(outputPath))
-        {
-            return;
-        }
-
-        if (!Directory.Exists(outputPath))
-        {
-            Directory.CreateDirectory(outputPath);
-        }
-
-        Console.WriteLine("Generating Cropped Images");
-        int total = croppedImages.Count;
-
-        for (int i = 0; i < total; i++)
-        {
-            Console.WriteLine($"Image name {newFileName}");
-            string pngoutPath = outputPath + "/" +newFileName + "_" + i + png_format;
-            string textPath = outputPath + "/" +newFileName + "_" + i + text_format;
-
-            try
-            {
-                if (croppedImages[i].IsCropped)
-                {
-                    var finalImage = ResizeImage(croppedImages[i].Cropped, resolution);
-                    SavePicture(finalImage, pngoutPath);
-                    SavePromptToFile(croppedImages[i].PromptText, textPath);
-                }
-                else
-                {
-                    var finalImage = ResizeImage(croppedImages[i].Original, resolution);
-                    SavePicture(finalImage, pngoutPath);
-                    SavePromptToFile(croppedImages[i].PromptText, textPath);
-                }
-            }
-            catch(Exception e)
-            {
-                Console.WriteLine($"Critical error on image {i}: {e.Message}");
-            }
-
-
-            onProgress?.Invoke(i + 1, total);
-        }
-    }*/
 
     private void SavePicture(BitmapSource source, string path)
     {

@@ -1,12 +1,13 @@
 ﻿using System.Configuration;
 using System.Data;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
-using kohya_ss_workspace_WPFver.Logic;
-using kohya_ss_workspace_WPFver.Service;
+using FoxTagger.Logic;
+using FoxTagger.Service;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace kohya_ss_workspace_WPFver;
+namespace FoxTagger;
 
 /// <summary>
 /// Interaction logic for App.xaml
@@ -15,8 +16,19 @@ public partial class App : Application
 {
     public IServiceProvider ServiceProvider { get; private set; }
 
+    [DllImport("kernel32.dll")]
+    static extern bool AllocConsole();
+
     protected override void OnStartup(StartupEventArgs e)
     {
+        if (e.Args.Length > 0 && string.Equals(e.Args[0], "console"))
+            AllocConsole();
+
+#if DEBUG
+        //AllocConsole();
+
+#endif
+
         AppDomain.CurrentDomain.UnhandledException += (s, e) =>
         {
             File.WriteAllText("crash.log", e.ExceptionObject.ToString());

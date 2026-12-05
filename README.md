@@ -22,22 +22,21 @@ Windows 10/11 x64
 
 ## How to use
 
-> Installing dependencies
+> Installation dependencies
 
-* Download realese zip archive, unzip it in a convenient location.
+* Download release zip archive, unzip it to a convenient location.
 
 * Start `FoxTagger.exe`
 
-* Depending on your needs, select `VIDEO PICKER`. If it is a folder containing images, select `IMAGES PICKER`.
+* Use Drag and Drop or click `Open Video`/`Open Images` button
 
 * `Image Name` - your new file name.
 
-* `Resolution W` and `Resolution H` your new resolution. For automatic resize images/frames. If this parameters is not
-  exist, 512x512 will be used by default
+* `Resolution W` and `Resolution H` your new resolution. For automatic resize images/frames. If these parameters does not exist , 512x512 will be used by default
 
-* `Enter prompt` - For enter your prompt, and edit exist prompt.
+* `Enter prompt` - To enter your prompt and edit an existing prompt.
 
-* You can cropping frame/image
+* You can crop a frame/image
 
 ![Cropping](docs/images/cropping.png)
 
@@ -51,19 +50,23 @@ will apply the crop to the currently selected image.
 
 * The log is located at the bottom right. It displays errors and the current status.
 
-* `OUTPUT FOLDER PICKER` Choose output folder, for generate.
-
 * `GENERATE` Button generating in output folder.
+
+
+## Key bindngs
+
+* `Ctrl+S` save-as .json file project.
+* `Ctrl+O` open picker .json file project.
 
 ## How to build
 
 To build this project from source, you will need:
 
-* **.NET 10.0 SDK** (or newer)
+* **.NET 8.0 SDK**
 * **Git** (optional, for cloning the repository)
 * **JetBrains Rider** or **Visual Studio 2022** (with .NET desktop development workload)
 
-### Starting `PublishBuild.bat` or we continue following the instructions
+### Run `PublishBuild.bat`, or continue following the instructions below.
 
 > Notice: DebugBuild.bat for build debug version. PublishBuild.bat for Publish version. RunDebug.bat - running debug
 > version.
@@ -80,14 +83,14 @@ To build this project from source, you will need:
 
 `dotnet publish -c Release -r win-x64 --self-contained true`
 
-> Note: The published .exe will be located in bin/Release/net10.0-windows/win-x64/publish/.
+> Note: The published .exe will be located in bin/Release/net8.0-windows/win-x64/publish/.
 
 ### Future additions:
 
 1. HTTP stack for AI integration.
 2. Automatic dependency downloading.
 3. AI-powered pipeline.
-3. YT-DLP tool for downloading videos from YouTube.
+4. YT-DLP tool for downloading videos from YouTube.
 
 ### Important notes:
 

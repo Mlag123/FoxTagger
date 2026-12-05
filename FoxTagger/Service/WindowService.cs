@@ -1,6 +1,6 @@
 ﻿using System.Diagnostics;
 
-namespace kohya_ss_workspace_WPFver.Service;
+namespace FoxTagger.Service;
 
 public class WindowService
 {

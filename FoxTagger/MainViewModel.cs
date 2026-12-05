@@ -1,18 +1,20 @@
 ﻿using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Drawing;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using kohya_ss_workspace_WPFver.Behaviors;
-using kohya_ss_workspace_WPFver.Logic;
-using kohya_ss_workspace_WPFver.Service;
+using FoxTagger.Behaviors;
+using FoxTagger.Logic;
+using FoxTagger.Service;
+using FoxTagger.Utils;
 using Microsoft.Win32;
 using Image = System.Windows.Controls.Image;
 
-namespace kohya_ss_workspace_WPFver;
+namespace FoxTagger;
 
 public partial class MainViewModel : ObservableObject
 {
@@ -26,6 +28,8 @@ public partial class MainViewModel : ObservableObject
     public CropBehavior SelectionRect { get; } = new();
 
     public PawsRenderingService PawsService { get; }
+
+    private readonly Saver _saver = new();
 
 
     public MainViewModel(WindowService windowService, ImageEditorService imageEditorService,
@@ -63,11 +67,8 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty] private String newFileName;
 
-    private string DEFAULT_RESOLUTION = "1024";
+    public static string DEFAULT_RESOLUTION = "1024";
     private String imagePathSource;
-
-
-    private string currentVersion = "1.0.4.* EXPERIMENTAL";
 
 
     public string OutputFolder { get; set; }
@@ -80,11 +81,11 @@ public partial class MainViewModel : ObservableObject
     }
 
 
-    partial void OnCurrentSecondsChanged(double value)
+    async partial void OnCurrentSecondsChanged(double value)
     {
         if (VideoDuration <= 0) return;
 
-        var frame = _imageEditorService.GetFrameFromSeconds(value);
+        var frame = await _imageEditorService.GetFrameFromSeconds(value);
         if (frame != null)
         {
             ImageOriginal = frame;
@@ -97,7 +98,7 @@ public partial class MainViewModel : ObservableObject
     private void CropCompleted(CropBehavior.CropResult cropData)
     {
         bool isImages = false;
-        if (SelectedImage != null && SelectedImage.IsImages)
+        if (SelectedImage != null && SelectedImage.IsImage)
         {
             isImages = true;
         }
@@ -157,13 +158,67 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private async Task SaveAs()
+    {
+        OpenFolderDialog dialog = new OpenFolderDialog()
+        {
+            Title = "Save As...",
+            Multiselect = false
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            if (CroppedImages.Count <= 0)
+            {
+                DebugLog($"No images");
+                return;
+            }
+
+            await _saver.SaveAs(CroppedImages, dialog.FolderName, FolderToSource, NewFileName, ResolutionWidth,
+                ResolutionHeight);
+        }
+    }
+
+    [RelayCommand]
+    private async Task OpenAs()
+    {
+        OpenFileDialog openFileDialog = new OpenFileDialog();
+        openFileDialog.Filter = "Json files (*.json)|*.json|All files (*.*)|*.*";
+        if (openFileDialog.ShowDialog() == true)
+        {
+            await LoadSave(openFileDialog.FileName);
+        }
+    }
+
+    private async Task LoadSave(string path)
+    {
+        ResetState();
+        var loadState = await _saver.OpenSave(path);
+        if (!string.IsNullOrWhiteSpace(loadState.VideoPath))
+        {
+            await LoadVideo(loadState.VideoPath);
+        }
+
+        NewFileName = loadState.NewFileName;
+        ResolutionWidth = loadState.ResolutionWidth;
+        ResolutionHeight = loadState.ResolutionHeight;
+
+        foreach (var img in loadState.Images)
+        {
+            CroppedImages.Add(img);
+        }
+
+        ImageOriginal = CroppedImages[0].IsCropped ? CroppedImages[0].Cropped : CroppedImages[0].Original;
+    }
+
+    [RelayCommand]
     private void GitHubAction()
     {
         _windowService.OpenGithub();
     }
 
     [RelayCommand]
-    private async Task FolderPicker() //image folder picker
+    private async Task ImagesPicker() //image folder picker
     {
         OpenFolderDialog dialog = new OpenFolderDialog
         {
@@ -174,37 +229,65 @@ public partial class MainViewModel : ObservableObject
         {
             imagePathSource = dialog.FolderName;
 
-            CroppedImages.Clear();
-            var images = await _imageEditorService.getAllImagesFromPath(imagePathSource);
-            foreach (var img in images)
-            {
-                CroppedImages.Add(img);
-            }
+            await LoadImages(imagePathSource);
 
+            DebugLog($"Images path {imagePathSource}");
+        }
+    }
 
-            DebugText($"Images path {imagePathSource}");
+    private async Task LoadImages(string path)
+    {
+        ResetState();
+        var images = await _imageEditorService.getAllImagesFromPath(path);
+        foreach (var img in images)
+        {
+            CroppedImages.Add(img);
         }
     }
 
     [RelayCommand]
-    private void FilePicker()
+    private void CleanProject()
+    {
+        ResetState();
+    }
+
+    private void ResetState()
+    {
+        CurrentSeconds = 0;
+        VideoDuration = 0.0;
+        CroppedImages.Clear();
+        NewFileName = "";
+        ResolutionWidth = "1024";
+        ResolutionHeight = "1024";
+        ImageOriginal = null;
+        Prompt = "";
+        ConsoleLog = "";
+    }
+
+    [RelayCommand]
+    private async Task VideoPicker()
     {
         OpenFileDialog openFileDialog = new OpenFileDialog();
         openFileDialog.Filter = "Video files (*.mp4)|*.mp4|All files (*.*)|*.*";
         if (openFileDialog.ShowDialog() == true)
         {
-            CroppedImages.Clear();
-            FolderToSource = openFileDialog.FileName;
-            VideoDuration = _imageEditorService.LoadVideo(openFileDialog.FileName);
-            CurrentSeconds = 0;
-            ImageOriginal = _imageEditorService.GetFrameFromSeconds(0);
-            UpdateTimeline(0, ImageOriginal);
-            DebugText($"Loaded: {openFileDialog.FileName}");
+            await LoadVideo(openFileDialog.FileName);
+
+            DebugLog($"Loaded: {openFileDialog.FileName}");
         }
     }
 
+    private async Task LoadVideo(string path)
+    {
+        ResetState();
+        FolderToSource = path;
+        CurrentSeconds = 0;
+        VideoDuration = _imageEditorService.LoadVideo(path);
+        UpdateTimeline(0, ImageOriginal);
+        ImageOriginal = await _imageEditorService.GetFrameFromSeconds(0);
+    }
 
-    public void DebugText(string text)
+    public void DebugLog(string text)
     {
         ConsoleLog += $" {text}{Environment.NewLine}";
     }
@@ -223,11 +306,11 @@ public partial class MainViewModel : ObservableObject
             if (dialog.FolderName != null)
             {
                 OutputFolder = dialog.FolderName;
-                DebugText($"Output folder {OutputFolder}");
+                DebugLog($"Output folder {OutputFolder}");
             }
             else
             {
-                DebugText("Output folder is incorrect");
+                DebugLog("Output folder is incorrect");
             }
         }
     }
@@ -235,7 +318,7 @@ public partial class MainViewModel : ObservableObject
     partial void OnSelectedImageChanged(ImageWork? value)
     {
         if (value == null) return;
-        SelectedImage = value;
+       // SelectedImage = value;
 
 
         if (SelectedImage.IsCropped)
@@ -254,16 +337,16 @@ public partial class MainViewModel : ObservableObject
     private void ApplyPrompt()
     {
         SelectedImage.PromptText = Prompt;
-        DebugText($"Entered Prompt:  {Prompt}");
+        DebugLog($"Entered Prompt:  {Prompt}");
     }
 
 
     [RelayCommand]
-    private void SaveBut()
+    private async Task SaveBut()
     {
-        var savedFrame = _imageEditorService.SaveFrameFromVideo(CurrentSeconds, Prompt);
+        var savedFrame = await _imageEditorService.SaveFrameFromVideo(CurrentSeconds, Prompt);
         CroppedImages.Add(savedFrame);
-        DebugText($"Save prompt {savedFrame.PromptText}");
+        DebugLog($"Save prompt {savedFrame.PromptText}");
     }
 
     [RelayCommand]
@@ -271,46 +354,58 @@ public partial class MainViewModel : ObservableObject
     {
         if (SelectedImage == null)
         {
-            DebugText("Choose element from list");
+            DebugLog("Choose element from list");
             return;
         }
 
         CroppedImages.Remove(SelectedImage);
         SelectedImage = null;
-        DebugText("Element removed");
+        DebugLog("Element removed");
     }
 
 
     [RelayCommand]
     private void GenerateButton()
     {
-        if (OutputFolder == null)
+        /*if (OutputFolder == null)
         {
             MessageBox.Show("Choose output folder!");
             return;
-        }
+        }*/
 
-        if (ResolutionWidth == null | ResolutionHeight == null)
+        if (ResolutionWidth == null || ResolutionHeight == null)
         {
-            DebugText("Enter Resolution!");
+            DebugLog("Enter Resolution!");
             return;
         }
 
+        if (string.IsNullOrEmpty(NewFileName))
+        {
+            DebugLog("File name is empty. Default 'untitled'");
+            NewFileName = "untitled";
+        }
+
         int w = int.Parse(ResolutionWidth), h = int.Parse(ResolutionHeight);
-        if (w < 512 | h < 512 & w > 4096 | h > 4096)
+        if (w < 512 || h < 512 || w > 4096 || h > 4096)
         {
             w = 1024;
             h = 1024;
             SetDefaultResolution();
-            DebugText("Incorrect resolution \n Valid 512-4096 \n Install default 1024x1024");
+            DebugLog("Incorrect resolution \n Valid 512-4096 \n Install default 1024x1024");
         }
 
 
-        DebugText($"W: {w},  H: {h}");
-        DebugText($"Generate to {OutputFolder}");
+        DebugLog($"W: {w},  H: {h}");
+        OpenFolderDialog openFolderDialog = new OpenFolderDialog();
+        if (openFolderDialog.ShowDialog() == true)
+        {
+            DebugLog($"Generate to {openFolderDialog.FolderName}");
 
-        _imageSaver.Generate(CroppedImages, NewFileName, OutputFolder, new Resolution(w, h));
-        DebugText("Generated!");
+            _imageSaver.Generate(CroppedImages, NewFileName, openFolderDialog.FolderName, new Resolution(w, h));
+
+        }
+
+        DebugLog("Generated!");
     }
 
 
@@ -318,5 +413,56 @@ public partial class MainViewModel : ObservableObject
     {
         ResolutionWidth = DEFAULT_RESOLUTION;
         ResolutionHeight = DEFAULT_RESOLUTION;
+    }
+
+    [RelayCommand]
+    private void DragEnter(DragEventArgs e)
+    {
+        if (e.Data.GetDataPresent(DataFormats.FileDrop))
+            e.Effects = DragDropEffects.Copy;
+        else
+            e.Effects = DragDropEffects.None;
+
+        e.Handled = true;
+    }
+
+    [RelayCommand]
+    private async Task DragDrop(DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(DataFormats.FileDrop))
+            return;
+
+        var files = (string[])e.Data.GetData(DataFormats.FileDrop);
+        string extension = Path.GetExtension(files[0]);
+        if (extension == ".json")
+        {
+            await LoadSave(files[0]);
+        }
+        else if (extension == ".mp4")
+        {
+            await LoadVideo(files[0]);
+        }
+        else if (string.IsNullOrEmpty(extension))
+        {
+            await OpenImageArrayOrProject(files[0]);
+        }
+
+        DebugLog($"{files[0]}");
+    }
+
+    private async Task OpenImageArrayOrProject(string path)
+    {
+        if (!Directory.Exists(path)) return;
+
+        string jsonFilePath = Directory.EnumerateFiles(path, "*.json").FirstOrDefault();
+
+        if (jsonFilePath != null)
+        {
+            await LoadSave(jsonFilePath);
+        }
+        else
+        {
+            await LoadImages(path);
+        }
     }
 }

@@ -3,15 +3,23 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
-using kohya_ss_workspace_WPFver.Logic;
+using FoxTagger.Logic;
 
-namespace kohya_ss_workspace_WPFver.Service;
+
+namespace FoxTagger.Service;
 
 public class ImageEditorService
 {
     private FrameExtractor _frameExtractor = new FrameExtractor();
 
     private string _videoPath;
+
+    string[] supportedExtensions =
+    {
+        ".png", ".jpg", ".jpeg", ".bmp",
+        ".gif", ".tif", ".tiff",
+        ".webp"
+    };
 
     public ImageEditorService()
     {
@@ -23,21 +31,22 @@ public class ImageEditorService
         return _frameExtractor.getDuration();
     }
 
-    public BitmapSource? GetFrameFromSeconds(double seconds)
+    public async Task<BitmapSource?> GetFrameFromSeconds(double seconds)
     {
-        return _frameExtractor.GetFrameAsBitmapSource(seconds);
+        var frame = await _frameExtractor.GetFrameAsBitmapSource(seconds);
+        return frame;
     }
 
     public void CroppingImage()
     {
     }
 
-    public ImageWork? SaveFrameFromVideo(double seconds, string prompt)
+    public async Task<ImageWork?> SaveFrameFromVideo(double seconds, string prompt)
     {
-        var frame = _frameExtractor.GetFrameAsBitmapSource(seconds);
+        var frame = await _frameExtractor.GetFrameAsBitmapSource(seconds);
         var _imageWork = new ImageWork()
         {
-            IsImages = false,
+            IsImage = false,
             IsCropped = false,
             Original = frame,
             Seconds = seconds,
@@ -49,23 +58,40 @@ public class ImageEditorService
 
     public async Task<ObservableCollection<ImageWork>> getAllImagesFromPath(string path)
     {
-        string[] paths = Directory.GetFiles(path, "*.png", SearchOption.AllDirectories);
+        string[] paths = Directory
+            .GetFiles(path, "*.*", SearchOption.AllDirectories)
+            .Where(file => supportedExtensions.Contains(
+                Path.GetExtension(file),
+                StringComparer.OrdinalIgnoreCase))
+            .ToArray();
         ObservableCollection<ImageWork> imageWorks = new ObservableCollection<ImageWork>();
         ImageWork imageWork;
-        BitmapSource bitmapSource;
+        
         foreach (string p in paths)
         {
-            bitmapSource = new  BitmapImage(new Uri(p));
+
+            BitmapImage BitmapImage = new();
+            BitmapImage.BeginInit();
+            BitmapImage.CacheOption = BitmapCacheOption.OnLoad;
+            BitmapImage.UriSource = new Uri(p);
+            BitmapImage.EndInit();
+
+            BitmapImage.Freeze();
             imageWork = new ImageWork()
             {
                 IsCropped = false,
-                Original = bitmapSource,
-                IsImages = true,
-                SourceFileImageName =  Path.GetFileName(p)
+                Original = BitmapImage,
+                IsImage = true,
+                SourceFileImageName = Path.GetFileName(p)
             };
             imageWorks.Add(imageWork);
         }
-        
+
         return imageWorks;
+    }
+
+    public void Dispose()
+    {
+        _frameExtractor.Dispose();
     }
 }

@@ -1,18 +1,35 @@
-﻿<Controls:MetroWindow x:Class="kohya_ss_workspace_WPFver.MainWindow"
+﻿<Controls:MetroWindow x:Class="FoxTagger.MainWindow"
                       Icon="pack://application:,,,/favicon.ico"
                       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-                      xmlns:local="clr-namespace:kohya_ss_workspace_WPFver"
+                      xmlns:local="clr-namespace:FoxTagger"
                       xmlns:Controls="http://metro.mahapps.com/winfx/xaml/controls"
                       mc:Ignorable="d"
                       Title="Fox Tagger" Height="720" Width="1280"
-                      
-                      xmlns:i="clr-namespace:Microsoft.Xaml.Behaviors;assembly=Microsoft.Xaml.Behaviors" 
-                      xmlns:behaviors="clr-namespace:kohya_ss_workspace_WPFver.Behaviors"
+
+                      xmlns:i="clr-namespace:Microsoft.Xaml.Behaviors;assembly=Microsoft.Xaml.Behaviors"
+                      xmlns:behaviors="clr-namespace:FoxTagger.Behaviors"
+                      AllowDrop="true"
                       xmlns:visualBasic="clr-namespace:Microsoft.VisualBasic;assembly=Microsoft.VisualBasic.Core">
 
+    <i:Interaction.Triggers>
+        <i:EventTrigger EventName="DragEnter">
+            <i:InvokeCommandAction Command="{Binding DragEnterCommand}" PassEventArgsToCommand="True" />
+
+        </i:EventTrigger>
+        <i:EventTrigger EventName="Drop">
+            <i:InvokeCommandAction Command="{Binding DragDropCommand}" PassEventArgsToCommand="True" />
+
+        </i:EventTrigger>
+    </i:Interaction.Triggers>
+    
+    <Window.InputBindings>
+    <KeyBinding Key="S" Modifiers="Control" Command="{Binding SaveAsCommand}"/>
+    <KeyBinding Key="O" Modifiers="Control" Command="{Binding OpenAsCommand}"/>
+
+    </Window.InputBindings>
 
     <Controls:MetroWindow.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
@@ -53,8 +70,8 @@
     </Controls:MetroWindow.Resources>
 
     <!-- ParalaxContainer -->
-    <Grid x:Name="ParallaxContainer"  ClipToBounds="True">
-  
+    <Grid x:Name="ParallaxContainer" ClipToBounds="True">
+
         <!-- 1. Backgroing -->
         <ItemsControl ItemsSource="{Binding PawsService.Paws}">
             <i:Interaction.Behaviors>
@@ -101,13 +118,23 @@
             </Grid.RowDefinitions>
 
             <Menu Grid.Row="0">
-                <MenuItem Header="Info">
+                <MenuItem Header="File">
+                    <MenuItem Header="Open Video" Command="{Binding VideoPickerCommand}"/>
+                    <MenuItem Header="Open Images Folder"  Command="{Binding ImagesPickerCommand}" />
+                    <MenuItem Header="Open Project" Command="{Binding OpenAsCommand}"/>
+                    <MenuItem Header="Save as" Command="{Binding SaveAsCommand}"/>
+                    <MenuItem Header="I love furry"></MenuItem>
+                    <MenuItem Header="Clean Project" Command="{Binding CleanProjectCommand}"/>
+
+
+                </MenuItem>
+                <MenuItem Header="About">
                     <MenuItem Header="About" Command="{Binding ClickAboutCommand}" />
-                    <MenuItem Header="GitHub" Command="{Binding GitHubActionCommand}"/>
+                    <MenuItem Header="GitHub" Command="{Binding GitHubActionCommand}" />
                 </MenuItem>
             </Menu>
 
-            <Grid Grid.Row="1" ShowGridLines="True">
+            <Grid Grid.Row="1" ShowGridLines="False">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="2*"></RowDefinition>
                     <RowDefinition Height="0.1*"></RowDefinition>
@@ -120,31 +147,30 @@
                         <RowDefinition Height="1*"></RowDefinition>
                     </Grid.RowDefinitions>
 
-                    <Grid Grid.Row="0" Grid.Column="0" ShowGridLines="True">
+                    <Grid Grid.Row="0" Grid.Column="0" ShowGridLines="False">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="1*"></ColumnDefinition>
                             <ColumnDefinition Width="3*"></ColumnDefinition>
                         </Grid.ColumnDefinitions>
 
                         <Canvas Grid.Column="1" x:Name="CropCanvas" Background="Black"
-                                ClipToBounds="True"
-                                >
+                                ClipToBounds="True">
                             <i:Interaction.Behaviors>
                                 <behaviors:CropBehavior SelectionRect="{Binding ElementName=SelectionRect}"
                                                         CropCompletedCommand="{Binding CropCompletedCommand}" />
                             </i:Interaction.Behaviors>
-                            <Image  IsHitTestVisible="False"
-                                    Width="{Binding ActualWidth, ElementName=CropCanvas}"
-                                    Height="{Binding ActualHeight, ElementName=CropCanvas}"
-                                    Stretch="Uniform"
-                                    Source="{Binding ImageOriginal}" />
+                            <Image IsHitTestVisible="False"
+                                   Width="{Binding ActualWidth, ElementName=CropCanvas}"
+                                   Height="{Binding ActualHeight, ElementName=CropCanvas}"
+                                   Stretch="Uniform"
+                                   Source="{Binding ImageOriginal}" />
 
                             <Rectangle Grid.Column="1" x:Name="SelectionRect" Fill="#4Df96a0c" Stroke="#f96a0c"
                                        StrokeThickness="2" Visibility="Collapsed">
                             </Rectangle>
                         </Canvas>
 
-                        <ListBox  ItemsSource="{Binding CroppedImages}" Grid.Column="0" Background="Transparent"
+                        <ListBox ItemsSource="{Binding CroppedImages}" Grid.Column="0" Background="Transparent"
                                  SelectedItem="{Binding SelectedImage, Mode=TwoWay}">
                             <ListBox.ItemContainerStyle>
                                 <Style TargetType="ListBoxItem">
@@ -205,22 +231,24 @@
                                 <ColumnDefinition></ColumnDefinition>
                             </Grid.ColumnDefinitions>
 
-                            <TextBox  Text="{Binding ResolutionWidth}" Grid.Column="0" Margin="2"
-                                     
+                            <TextBox Text="{Binding ResolutionWidth , UpdateSourceTrigger=PropertyChanged}"
+                                     Grid.Column="0" Margin="2"
+
                                      Controls:TextBoxHelper.Watermark="Resolution W">
 
                             </TextBox>
-                            <TextBox  Grid.Column="1" Text="{Binding ResolutionHeight}" Margin="2"
+                            <TextBox Grid.Column="1"
+                                     Text="{Binding ResolutionHeight , UpdateSourceTrigger=PropertyChanged}" Margin="2"
                                      Controls:TextBoxHelper.Watermark="Resolution H">
                             </TextBox>
                         </Grid>
 
                         <StackPanel Grid.Row="0" Grid.Column="1">
-                            <Slider  Minimum="0" Maximum="{Binding VideoDuration}"
+                            <Slider Minimum="0" Maximum="{Binding VideoDuration}"
                                     Value="{Binding CurrentSeconds, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                     IsMoveToPointEnabled="True">
                             </Slider>
-                            <TextBlock  FontSize="14" TextWrapping="Wrap"
+                            <TextBlock FontSize="14" TextWrapping="Wrap"
                                        Text="{Binding VideoTimelineText}">
                             </TextBlock>
                         </StackPanel>
@@ -231,30 +259,33 @@
                                 <RowDefinition Height="1*"></RowDefinition>
                             </Grid.RowDefinitions>
 
-                            <TextBox  Grid.Row="0" 
+                            <TextBox Grid.Row="0"
                                      Controls:TextBoxHelper.Watermark="Enter Prompt"
-                                     Text="{Binding Prompt, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap">
-                                <TextBox.InputBindings> <KeyBinding Key="Enter" Command="{Binding ApplyPromptCommand}"></KeyBinding> </TextBox.InputBindings>
+                                     Text="{Binding Prompt, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True"
+                                     TextWrapping="Wrap">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Enter" Command="{Binding ApplyPromptCommand}"></KeyBinding>
+                                </TextBox.InputBindings>
                             </TextBox>
-                            <Button  Grid.Row="1" Command="{Binding SaveButCommand}"
-                                    Content="Save Picture And Prompt">
+                            <Button Grid.Row="1" Command="{Binding SaveButCommand}"
+                                    Content="Save Picture">
                             </Button>
                         </Grid>
 
-                        <Grid Grid.Row="1" Grid.Column="0" ShowGridLines="True">
+                        <Grid Grid.Row="1" Grid.Column="0" ShowGridLines="False">
                             <Grid.RowDefinitions>
                                 <RowDefinition></RowDefinition>
                                 <RowDefinition></RowDefinition>
                             </Grid.RowDefinitions>
 
-                            <TextBox  Text="{Binding NewFileName}"
+                            <TextBox Text="{Binding NewFileName, UpdateSourceTrigger=PropertyChanged}"
                                      Controls:TextBoxHelper.Watermark="Image Name">
                             </TextBox>
                         </Grid>
 
-                        <TextBox  Grid.Column="2"  IsReadOnly="True"
-                                 Text="{Binding ConsoleLog}"  Grid.Row="1" Padding="0" BorderThickness="0"
-                                 Controls:TextBoxHelper.Watermark="Console View">
+                        <TextBox Grid.Column="2" IsReadOnly="True"
+                                 Text="{Binding ConsoleLog}" Grid.Row="1" Padding="0" BorderThickness="0"
+                                 Controls:TextBoxHelper.Watermark="Console View" AcceptsReturn="True" TextWrapping="Wrap" IsReadOnlyCaretVisible="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         </TextBox>
                     </Grid>
                 </Grid>
@@ -269,27 +300,19 @@
                         <ColumnDefinition></ColumnDefinition>
                     </Grid.ColumnDefinitions>
 
-                    <Button Grid.Column="2" Command="{Binding GenerateButtonCommand}" Content="GENERATE!"
+                    <Button Grid.Column="2" Command="{Binding GenerateButtonCommand}" Content="Generate"
                             IsEnabled="True" Visibility="Visible">
                     </Button>
 
-                    <Grid Grid.Column="0" ShowGridLines="True">
+                    <Grid Grid.Column="0" ShowGridLines="False">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition></ColumnDefinition>
                             <ColumnDefinition></ColumnDefinition>
                         </Grid.ColumnDefinitions>
-                        <Button Grid.Column="0"  Command="{Binding FilePickerCommand}"
-                                Content="Video Picker">
-                        </Button>
-                        <Button Grid.Column="1" Command="{Binding FolderPickerCommand}"
-                                Content="Images Picker">
-                        </Button>
                     </Grid>
 
                     <Button Grid.Column="4" Visibility="Collapsed" Content="Crop"></Button>
-                    <Button Grid.Column="1"  Command="{Binding OutputPickerCommand}"
-                            Content="Output Folder Picker">
-                    </Button>
+                  
 
                     <Controls:MetroProgressBar Grid.Column="3"
                                                Value="{Binding ProgressValue}"
@@ -298,7 +321,7 @@
                                                Margin="10,0"
                                                Visibility="{Binding IsGenerating, Converter={StaticResource BoolToVis}}" />
 
-                    <Grid Grid.Column="4" ShowGridLines="True">
+                    <Grid Grid.Column="4" ShowGridLines="False">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition></ColumnDefinition>
                             <ColumnDefinition></ColumnDefinition>

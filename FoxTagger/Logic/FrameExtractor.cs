@@ -11,13 +11,15 @@ using System.Runtime.InteropServices;
 using System.Windows.Media;
 using SkiaSharp.Views.WPF;
 
-namespace kohya_ss_workspace_WPFver.Logic;
+namespace FoxTagger.Logic;
 
-public class FrameExtractor
+public class FrameExtractor : IDisposable
 {
-    private string videoPath = null;
+    private string? videoPath = null;
 
-    private MediaFile mediaFile = null;
+    private MediaFile? mediaFile = null;
+    private readonly object _lock = new();
+    private double _lastRequestedSeconds;
 
     private SKBitmap initBitmap(MediaFile file)
     {
@@ -29,56 +31,97 @@ public class FrameExtractor
         );
 
         return bitmap;
-        
     }
-    
+
     public void LoadVideo(string path)
     {
-        videoPath = path;
-    
-        mediaFile?.Dispose(); 
-    
-        mediaFile = MediaFile.Open(videoPath);
+        lock (_lock)
+        {
+            videoPath = path;
+
+            mediaFile?.Dispose();
+
+            mediaFile = MediaFile.Open(videoPath);
+        }
     }
-    
-    public BitmapSource GetFrameAsBitmapSource(double seconds)
+
+
+    public Task<BitmapSource?> GetFrameAsBitmapSource(double seconds)
     {
-        var imageData = mediaFile.Video.GetFrame(TimeSpan.FromSeconds(seconds));
-        int width = imageData.ImageSize.Width;
-        int height = imageData.ImageSize.Height;
+        _lastRequestedSeconds = seconds;
+        return Task.Run<BitmapSource?>(() =>
+        {
+            lock (_lock)
+            {
+                if (mediaFile == null || Math.Abs(_lastRequestedSeconds - seconds) > 0.001)
+                {
+                    return null;
+                }
 
-        WriteableBitmap writeableBitmap = new WriteableBitmap(
-            width, height,
-            96, 96,
-            PixelFormats.Bgr24,
-            null);
+                var imageData = mediaFile.Video.GetFrame(TimeSpan.FromSeconds(seconds));
+                int width = imageData.ImageSize.Width;
+                int height = imageData.ImageSize.Height;
 
-        writeableBitmap.Lock();
-    
-        writeableBitmap.WritePixels(
-            new Int32Rect(0, 0, width, height),
+                WriteableBitmap writeableBitmap = new WriteableBitmap(
+                    width, height,
+                    96, 96,
+                    PixelFormats.Bgr24,
+                    null);
 
-            imageData.Data.ToArray(), 
-            imageData.Stride,
-            0);
+                writeableBitmap.Lock();
 
-        writeableBitmap.Unlock();
-        writeableBitmap.Freeze(); 
+                writeableBitmap.WritePixels(
+                    new Int32Rect(0, 0, width, height),
+                    imageData.Data.ToArray(),
+                    imageData.Stride,
+                    0);
 
-        return writeableBitmap;
+                writeableBitmap.Unlock();
+                writeableBitmap.Freeze();
+
+                return writeableBitmap;
+            }
+        });
     }
 
+    public static BitmapImage? LoadBitmap(string? filepath)
+    {
+        if (string.IsNullOrWhiteSpace(filepath) || !File.Exists(filepath))
+        {
+            return null;
+        }
+
+        var bitmap = new BitmapImage();
+        bitmap.BeginInit();
+        bitmap.CacheOption = BitmapCacheOption.OnLoad;
+        bitmap.UriSource = new Uri(Path.GetFullPath(filepath), UriKind.Absolute);
+        bitmap.EndInit();
+        bitmap.Freeze();
+        return bitmap;
+    }
+
+    
     public double getDuration()
     {
-        if (mediaFile == null) return 0;
-    
-        TimeSpan duration = mediaFile.Info.Duration;
-        return duration.TotalSeconds;
+        lock (_lock)
+        {
+            if (mediaFile == null) return 0;
+
+            TimeSpan duration = mediaFile.Info.Duration;
+            return duration.TotalSeconds;
+        }
     }
 
     public ImageData getFrameFromTimeSpan(double seconds)
     {
         return mediaFile.Video.GetFrame(TimeSpan.FromSeconds(seconds));
     }
-    
+
+    public void Dispose()
+    {
+        lock (_lock)
+        {
+            mediaFile.Dispose();
+        }
+    }
 }

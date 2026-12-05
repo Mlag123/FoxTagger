@@ -5,7 +5,7 @@ using System.Windows.Input;
 using System.Windows.Shapes;
 using Microsoft.Xaml.Behaviors;
 
-namespace kohya_ss_workspace_WPFver.Behaviors;
+namespace FoxTagger.Behaviors;
 
 public class CropBehavior : Behavior<Canvas>
 {
