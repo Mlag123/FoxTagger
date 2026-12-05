@@ -388,4 +388,55 @@ public partial class MainViewModel : ObservableObject
         ResolutionWidth = DEFAULT_RESOLUTION;
         ResolutionHeight = DEFAULT_RESOLUTION;
     }
+
+    [RelayCommand]
+    private void DragEnter(DragEventArgs e)
+    {
+        if (e.Data.GetDataPresent(DataFormats.FileDrop))
+            e.Effects = DragDropEffects.Copy;
+        else
+            e.Effects = DragDropEffects.None;
+
+        e.Handled = true;
+    }
+
+    [RelayCommand]
+    private async Task DragDrop(DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(DataFormats.FileDrop))
+            return;
+
+        var files = (string[])e.Data.GetData(DataFormats.FileDrop);
+        string extension = Path.GetExtension(files[0]);
+        if (extension == ".json")
+        {
+            await LoadSave(files[0]);
+        }
+        else if (extension == ".mp4")
+        {
+            await LoadVideo(files[0]);
+        }
+        else if (string.IsNullOrEmpty(extension))
+        {
+            await OpenImageArrayOrProject(files[0]);
+        }
+
+        DebugLog($"{files[0]}");
+    }
+
+    private async Task OpenImageArrayOrProject(string path)
+    {
+        if (!Directory.Exists(path)) return;
+
+        string jsonFilePath = Directory.EnumerateFiles(path, "*.json").FirstOrDefault();
+
+        if (jsonFilePath != null)
+        {
+            await LoadSave(jsonFilePath);
+        }
+        else
+        {
+            await LoadImages(path);
+        }
+    }
 }
