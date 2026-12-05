@@ -1,6 +1,7 @@
 ﻿using System.Configuration;
 using System.Data;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using FoxTagger.Logic;
 using FoxTagger.Service;
@@ -15,8 +16,19 @@ public partial class App : Application
 {
     public IServiceProvider ServiceProvider { get; private set; }
 
+    [DllImport("kernel32.dll")]
+    static extern bool AllocConsole();
+
     protected override void OnStartup(StartupEventArgs e)
     {
+        if (e.Args.Length > 0 && string.Equals(e.Args[0], "console"))
+            AllocConsole();
+
+#if DEBUG
+        //AllocConsole();
+
+#endif
+
         AppDomain.CurrentDomain.UnhandledException += (s, e) =>
         {
             File.WriteAllText("crash.log", e.ExceptionObject.ToString());
