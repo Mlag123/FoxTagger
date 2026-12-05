@@ -28,7 +28,7 @@ Windows 10/11 x64
 
 * Start `FoxTagger.exe`
 
-* Depending on your needs, select `VIDEO PICKER`. If you are working with a folder of images, select `IMAGES PICKER`.
+* Use Drag and Drop or click `Open Video`/`Open Images` button
 
 * `Image Name` - your new file name.
 
@@ -50,9 +50,13 @@ will apply the crop to the currently selected image.
 
 * The log is located at the bottom right. It displays errors and the current status.
 
-* `OUTPUT FOLDER PICKER` Choose output folder, for generate.
-
 * `GENERATE` Button generating in output folder.
+
+
+## Key bindngs
+
+* `Ctrl+S` save-as .json file project.
+* `Ctrl+O` open picker .json file project.
 
 ## How to build
 
