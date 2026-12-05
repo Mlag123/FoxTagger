@@ -9,11 +9,15 @@ public class WindowService
         new AboutWindow().ShowDialog();
     }
 
+    public void OpenSettings()
+    {
+        new Settings().ShowDialog();
+    }
     public void OpenGithub()
     {
         Process.Start(new ProcessStartInfo
         {
-            FileName = "https://github.com/Mlag123/kohya-ss_workspace_WPFver",
+            FileName = "https://github.com/Mlag123/FoxTagger.git",
             UseShellExecute = true
         });
     }

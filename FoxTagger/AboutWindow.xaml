@@ -1,4 +1,5 @@
 ﻿<Controls:MetroWindow x:Class="FoxTagger.AboutWindow"
+                      Icon="pack://application:,,,/favicon.ico"
                       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                       xmlns:Controls="http://metro.mahapps.com/winfx/xaml/controls"
@@ -8,7 +9,7 @@
                       ShowMaxRestoreButton="False"
                       ShowMinButton="False">
     
-    <Grid Background="#1E1E1E">
+    <Grid Background="{StaticResource BackgroundBrush}">
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
             <Image Source="/Images/ico_high_res.png" Width="100" Height="100" Margin="0,0,0,20"/>
             

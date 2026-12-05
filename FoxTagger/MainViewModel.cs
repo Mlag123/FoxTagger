@@ -158,6 +158,12 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void ShowSettings()
+    {
+        _windowService.OpenSettings();
+        
+    }
+    [RelayCommand]
     private async Task SaveAs()
     {
         OpenFolderDialog dialog = new OpenFolderDialog()

@@ -10,6 +10,10 @@
                 <ResourceDictionary
                     Source="pack://application:,,,/MahApps.Metro;component/Styles/Themes/dark.purple.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <SolidColorBrush x:Key="BackgroundBrush" Color="#1E1E1E" />
+
         </ResourceDictionary>
+        
+        
     </Application.Resources>
 </Application>

@@ -129,7 +129,7 @@
                     <MenuItem Header="Open Images Folder" Command="{Binding ImagesPickerCommand}" />
                     <MenuItem Header="Open Project" Command="{Binding OpenAsCommand}" />
                     <MenuItem Header="Save as" Command="{Binding SaveAsCommand}" />
-                    <MenuItem Header="I love furry"></MenuItem>
+                    <MenuItem Header="Settings" Command="{Binding ShowSettingsCommand}"></MenuItem>
                     <MenuItem Header="Clean Project" Command="{Binding CleanProjectCommand}" />
 
 
