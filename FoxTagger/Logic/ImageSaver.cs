@@ -15,15 +15,13 @@ public class ImageSaver
     private string text_format = ".txt";
 
 
-
     public ImageSaver()
     {
-  
     }
 
 
     public void Generate(ObservableCollection<ImageWork> croppedImages, string FileName, string outputPath,
-        Resolution resolution)
+        Resolution resolution, bool isResize)
     {
         if (string.IsNullOrEmpty(outputPath))
         {
@@ -46,17 +44,33 @@ public class ImageSaver
 
             try
             {
-                if (croppedImages[i].IsCropped)
+                if (isResize)
                 {
-                    var finalImage = ResizeImage(croppedImages[i].Cropped, resolution);
-                    SavePicture(finalImage, pngoutPath);
-                    SavePromptToFile(croppedImages[i].PromptText, textPath);
+                    if (croppedImages[i].IsCropped)
+                    {
+                        var finalImage = ResizeImage(croppedImages[i].Cropped, resolution);
+                        SavePicture(finalImage, pngoutPath);
+                        SavePromptToFile(croppedImages[i].PromptText, textPath);
+                    }
+                    else
+                    {
+                        var finalImage = ResizeImage(croppedImages[i].Original, resolution);
+                        SavePicture(finalImage, pngoutPath);
+                        SavePromptToFile(croppedImages[i].PromptText, textPath);
+                    }
                 }
                 else
                 {
-                    var finalImage = ResizeImage(croppedImages[i].Original, resolution);
-                    SavePicture(finalImage, pngoutPath);
-                    SavePromptToFile(croppedImages[i].PromptText, textPath);
+                    if (croppedImages[i].IsCropped)
+                    {
+                        SavePicture(croppedImages[i].Cropped, pngoutPath);
+                        SavePromptToFile(croppedImages[i].PromptText, textPath);
+                    }
+                    else
+                    {
+                        SavePicture(croppedImages[i].Original, pngoutPath);
+                        SavePromptToFile(croppedImages[i].PromptText, textPath);
+                    }
                 }
             }
             catch (Exception e)
@@ -65,7 +79,6 @@ public class ImageSaver
             }
         }
     }
-
 
 
     private void SavePicture(BitmapSource source, string path)

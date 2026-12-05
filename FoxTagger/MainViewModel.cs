@@ -63,6 +63,7 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private double _currentSeconds;
     [ObservableProperty] private double _videoDuration;
     [ObservableProperty] private ImageWork? _selectedImage;
+    [ObservableProperty] private bool isResize = true;
 
 
     [ObservableProperty] private String newFileName;
@@ -407,7 +408,7 @@ public partial class MainViewModel : ObservableObject
         {
             DebugLog($"Generate to {openFolderDialog.FolderName}");
 
-            _imageSaver.Generate(CroppedImages, NewFileName, openFolderDialog.FolderName, new Resolution(w, h));
+            _imageSaver.Generate(CroppedImages, NewFileName, openFolderDialog.FolderName, new Resolution(w, h),IsResize);
 
         }
 

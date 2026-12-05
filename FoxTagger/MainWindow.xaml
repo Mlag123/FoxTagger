@@ -301,21 +301,20 @@
                 <!-- BOTTOM BUTTONS -->
                 <Grid Grid.Row="1" ShowGridLines="False">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition></ColumnDefinition>
-                        <ColumnDefinition></ColumnDefinition>
-                        <ColumnDefinition></ColumnDefinition>
-                        <ColumnDefinition></ColumnDefinition>
-                        <ColumnDefinition></ColumnDefinition>
+                        <ColumnDefinition/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition/>
                     </Grid.ColumnDefinitions>
-
-                    <Button Grid.Column="2" Command="{Binding GenerateButtonCommand}" Content="Generate"
-                            IsEnabled="True" Visibility="Visible">
-                    </Button>
+                    <Controls:ToggleSwitch Grid.Column="1" HorizontalAlignment="Right" Foreground="#AAAAAA" Content="Enable resize" IsOn="{Binding IsResize}"/>
+                    <Button Grid.Column="2" Command="{Binding GenerateButtonCommand}"  Content="Generate"
+                            IsEnabled="True" Visibility="Visible"/>
 
                     <Grid Grid.Column="0" ShowGridLines="False">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition></ColumnDefinition>
-                            <ColumnDefinition></ColumnDefinition>
+                            <ColumnDefinition/>
+                            <ColumnDefinition/>
                         </Grid.ColumnDefinitions>
                     </Grid>
 
