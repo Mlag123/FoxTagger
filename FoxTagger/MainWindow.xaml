@@ -102,9 +102,13 @@
 
             <Menu Grid.Row="0">
                 <MenuItem Header="File">
-                    <MenuItem Header="Open" Command="{Binding OpenAsCommand}"></MenuItem>
-                    <MenuItem Header="Save as" Command="{Binding SaveAsCommand}"></MenuItem>
-                    <MenuItem Header="Options"></MenuItem>
+                    <MenuItem Header="Open Video" Command="{Binding VideoPickerCommand}"/>
+                    <MenuItem Header="Open Images Folder"  Command="{Binding ImagesPickerCommand}" />
+                    <MenuItem Header="Open Project" Command="{Binding OpenAsCommand}"/>
+                    <MenuItem Header="Save as" Command="{Binding SaveAsCommand}"/>
+                    <MenuItem Header="I love furry"></MenuItem>
+                    <MenuItem Header="Clean Project" Command="{Binding CleanProjectCommand}"/>
+
 
                 </MenuItem>
                 <MenuItem Header="About">
