@@ -42,22 +42,12 @@ public partial class MainWindow : MetroWindow
     private double _sliderZero = 0;
 
 
-    [DllImport("kernel32.dll")]
-    static extern bool AllocConsole();
-
     public MainWindow()
     {
         RenderOptions.ProcessRenderMode = RenderMode.Default;
-#if DEBUG
-        //  AllocConsole();
-#endif
+
         InitializeComponent();
-        
-        
         //test code
-        DependenciesCheck.IsGitInstalled(out string gitVersion);
-
-
-
+      //  DependenciesCheck.IsGitInstalled(out string gitVersion);
     }
 }
