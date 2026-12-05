@@ -255,7 +255,7 @@
                                 <RowDefinition></RowDefinition>
                             </Grid.RowDefinitions>
 
-                            <TextBox Text="{Binding NewFileName}"
+                            <TextBox Text="{Binding NewFileName, UpdateSourceTrigger=PropertyChanged}"
                                      Controls:TextBoxHelper.Watermark="Image Name">
                             </TextBox>
                         </Grid>
