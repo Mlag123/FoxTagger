@@ -8,7 +8,7 @@
                 <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Controls.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Fonts.xaml" />
                 <ResourceDictionary
-                    Source="pack://application:,,,/MahApps.Metro;component/Styles/Themes/dark.purple.xaml" />
+                    Source="pack://application:,,,/MahApps.Metro;component/Styles/Themes/dark.orange.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <SolidColorBrush x:Key="BackgroundBrush" Color="#1E1E1E" />
 
