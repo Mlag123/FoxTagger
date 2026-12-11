@@ -12,6 +12,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using FoxTagger.Ai;
 using FoxTagger.Logic;
 using FoxTagger.Service;
 using FoxTagger.Utils;
@@ -31,14 +32,23 @@ public partial class MainWindow : MetroWindow
     {
         RenderOptions.ProcessRenderMode = RenderMode.Default;
         //  new ConfigureService();
-        testDownload();
+ 
+        Loaded += async (s, e) =>
+        {
+            var tags = await AiTestClass.test();
+            Console.WriteLine(string.Join(", ", tags));
+        };        
+        
         InitializeComponent();
+        
+        
         //test code
         //  DependenciesCheck.IsGitInstalled(out string gitVersion);
     }
 
     async Task testDownload()
     {
+
         //YoutubeDownloader.testDownload();
 
     }
