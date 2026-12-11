@@ -32,24 +32,29 @@ public partial class MainWindow : MetroWindow
     {
         RenderOptions.ProcessRenderMode = RenderMode.Default;
         //  new ConfigureService();
- 
+
+
+        var a = new BitmapImage();
+        a.BeginInit();
+        a.UriSource = new Uri("./test/фыв.png", UriKind.RelativeOrAbsolute);
+        a.CacheOption = BitmapCacheOption.OnLoad;
+        a.EndInit();
+        a.Freeze();
         Loaded += async (s, e) =>
         {
-            var tags = await AiTestClass.test();
+            var tags = await AiTaggerService.GetPrompt(a);
             Console.WriteLine(string.Join(", ", tags));
-        };        
-        
+        };
+
         InitializeComponent();
-        
-        
+
+
         //test code
         //  DependenciesCheck.IsGitInstalled(out string gitVersion);
     }
 
     async Task testDownload()
     {
-
         //YoutubeDownloader.testDownload();
-
     }
 }

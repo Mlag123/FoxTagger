@@ -7,6 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using FoxTagger.Ai;
 using FoxTagger.Behaviors;
 using FoxTagger.Logic;
 using FoxTagger.Service;
@@ -155,6 +156,7 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void ClickAbout()
     {
+        
         _windowService.OpenAboutWindow();
     }
 
@@ -352,6 +354,12 @@ public partial class MainViewModel : ObservableObject
         DebugLog($"Entered Prompt:  {Prompt}");
     }
 
+    private void ApplyPrompt(string[] prompt)
+    {
+        Prompt = string.Join(" ", prompt);
+        SelectedImage.PromptText = Prompt;
+    }
+
 
     [RelayCommand]
     private async Task SaveBut()
@@ -451,7 +459,7 @@ public partial class MainViewModel : ObservableObject
         {
             await LoadSave(files[0]);
         }
-        else if (extension == ".mp4" | extension == ".webm"| extension == ".avi")
+        else if (extension == ".mp4" | extension == ".webm" | extension == ".avi")
         {
             await LoadVideo(files[0]);
         }
@@ -485,5 +493,26 @@ public partial class MainViewModel : ObservableObject
         {
             await LoadImages(path);
         }
+    }
+
+    [RelayCommand]
+    public async Task GeneratePrompt()
+    {
+
+        BitmapSource bitmapSource;
+        if (SelectedImage.IsCropped)
+        {
+            bitmapSource = SelectedImage.Cropped;
+        }
+        else
+        {
+            bitmapSource = SelectedImage.Original;
+
+        }
+
+        var tags = await Task.Run(() => AiTaggerService.GetPrompt(bitmapSource));
+        ApplyPrompt(tags);
+
+
     }
 }
