@@ -76,9 +76,9 @@ public class AiTaggerService
                     float g = pixels[pixelIndex + 1];
                     float r = pixels[pixelIndex + 2];
 
-                    inputData[(y * 448 + x) * 3 + 0] = r; // <-- R
-                    inputData[(y * 448 + x) * 3 + 1] = g; // <-- G
-                    inputData[(y * 448 + x) * 3 + 2] = b; // <-- B
+                    inputData[(y * 448 + x) * 3 + 0] = b;
+                    inputData[(y * 448 + x) * 3 + 1] = g; 
+                    inputData[(y * 448 + x) * 3 + 2] = r;
                 }
             }
 
