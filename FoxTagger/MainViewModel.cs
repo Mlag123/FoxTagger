@@ -356,7 +356,7 @@ public partial class MainViewModel : ObservableObject
 
     private void ApplyPrompt(string[] prompt)
     {
-        Prompt = string.Join(" ", prompt);
+        Prompt = $"{NewFileName}, {string.Join(", ", prompt)}";
         SelectedImage.PromptText = Prompt;
     }
 
@@ -514,5 +514,31 @@ public partial class MainViewModel : ObservableObject
         ApplyPrompt(tags);
 
 
+    }
+
+    [RelayCommand]
+
+    public async Task GenerateAll()
+    {
+        foreach (var image in CroppedImages)
+        {
+            BitmapSource bitmapSource;
+
+            if (image.IsCropped)
+            {
+                bitmapSource = image.Cropped;
+            }
+            else
+            {
+                bitmapSource = image.Original; // <-- Берем оригинал из ImageWork
+            }
+
+            // GetPrompt уже внутри использует Task.Run, так что Task.Run тут не нужен
+            var tags = await Task.Run(() => AiTaggerService.GetPrompt(bitmapSource));
+
+            // Присваиваем результат
+            image.PromptText = $"{NewFileName}, {string.Join(", ", tags)}";
+
+        }
     }
 }

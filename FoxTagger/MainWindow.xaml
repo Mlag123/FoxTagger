@@ -134,6 +134,10 @@
 
 
                 </MenuItem>
+                <MenuItem Header="AI">
+                    <MenuItem Header="Generate All" Command="{Binding GenerateAllCommand}"></MenuItem>
+                    
+                </MenuItem>
                 <MenuItem Header="About">
                     <MenuItem Header="About" Command="{Binding ClickAboutCommand}" />
                     <MenuItem Header="GitHub" Command="{Binding GitHubActionCommand}" />
