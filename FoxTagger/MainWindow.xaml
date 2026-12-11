@@ -127,8 +127,8 @@
                 <MenuItem Header="File">
                     <MenuItem Header="Open Video" Command="{Binding VideoPickerCommand}" />
                     <MenuItem Header="Open Images Folder" Command="{Binding ImagesPickerCommand}" />
-                    <MenuItem Header="Open Project" Command="{Binding OpenAsCommand}" />
-                    <MenuItem Header="Save as" Command="{Binding SaveAsCommand}" />
+                    <MenuItem Header="Open Project (Ctrl+O)" Command="{Binding OpenAsCommand}" />
+                    <MenuItem Header="Save as (Ctrl+S)" Command="{Binding SaveAsCommand}" />
                     <MenuItem Header="Settings" Command="{Binding ShowSettingsCommand}"></MenuItem>
                     <MenuItem Header="Clean Project" Command="{Binding CleanProjectCommand}" />
 

@@ -14,7 +14,7 @@ public class ImageEditorService
 
     private string _videoPath;
 
-    string[] supportedExtensions =
+   public static string[] supportedExtensions =
     {
         ".png", ".jpg", ".jpeg", ".bmp",
         ".gif", ".tif", ".tiff",
@@ -56,6 +56,25 @@ public class ImageEditorService
     }
 
 
+    public async Task<ImageWork?> getImageFromPath(string path)
+    {
+        BitmapImage BitmapImage = new();
+        BitmapImage.BeginInit();
+        BitmapImage.CacheOption = BitmapCacheOption.OnLoad;
+        BitmapImage.UriSource = new Uri(path);
+        BitmapImage.EndInit();
+        BitmapImage.Freeze();
+
+        var imageWork = new ImageWork()
+        {
+            SourceFileImageName = path, //todo it maybe caused bug!
+            IsImage = true,
+            IsCropped = false,
+            Original = BitmapImage
+        };
+        return imageWork;
+    }
+    
     public async Task<ObservableCollection<ImageWork>> getAllImagesFromPath(string path)
     {
         string[] paths = Directory
@@ -75,7 +94,6 @@ public class ImageEditorService
             BitmapImage.CacheOption = BitmapCacheOption.OnLoad;
             BitmapImage.UriSource = new Uri(p);
             BitmapImage.EndInit();
-
             BitmapImage.Freeze();
             imageWork = new ImageWork()
             {

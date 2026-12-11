@@ -162,8 +162,8 @@ public partial class MainViewModel : ObservableObject
     private void ShowSettings()
     {
         _windowService.OpenSettings();
-        
     }
+
     [RelayCommand]
     private async Task SaveAs()
     {
@@ -252,6 +252,11 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
+    private async Task LoadImage(string path)
+    {
+        CroppedImages.Add(await _imageEditorService.getImageFromPath(path));
+    }
+
     [RelayCommand]
     private void CleanProject()
     {
@@ -325,7 +330,7 @@ public partial class MainViewModel : ObservableObject
     partial void OnSelectedImageChanged(ImageWork? value)
     {
         if (value == null) return;
-       // SelectedImage = value;
+        // SelectedImage = value;
 
 
         if (SelectedImage.IsCropped)
@@ -367,6 +372,7 @@ public partial class MainViewModel : ObservableObject
 
         CroppedImages.Remove(SelectedImage);
         SelectedImage = null;
+        ImageOriginal = null;
         DebugLog("Element removed");
     }
 
@@ -408,8 +414,8 @@ public partial class MainViewModel : ObservableObject
         {
             DebugLog($"Generate to {openFolderDialog.FolderName}");
 
-            _imageSaver.Generate(CroppedImages, NewFileName, openFolderDialog.FolderName, new Resolution(w, h),IsResize);
-
+            _imageSaver.Generate(CroppedImages, NewFileName, openFolderDialog.FolderName, new Resolution(w, h),
+                IsResize);
         }
 
         DebugLog("Generated!");
@@ -445,13 +451,20 @@ public partial class MainViewModel : ObservableObject
         {
             await LoadSave(files[0]);
         }
-        else if (extension == ".mp4")
+        else if (extension == ".mp4" | extension == ".webm"| extension == ".avi")
         {
             await LoadVideo(files[0]);
         }
         else if (string.IsNullOrEmpty(extension))
         {
             await OpenImageArrayOrProject(files[0]);
+        }
+        else if (ImageEditorService.supportedExtensions.Contains(extension))
+        {
+            foreach (var file in files)
+            {
+                LoadImage(file);
+            }
         }
 
         DebugLog($"{files[0]}");
@@ -467,6 +480,7 @@ public partial class MainViewModel : ObservableObject
         {
             await LoadSave(jsonFilePath);
         }
+
         else
         {
             await LoadImages(path);
