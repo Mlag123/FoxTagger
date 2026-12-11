@@ -13,6 +13,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using FoxTagger.Logic;
+using FoxTagger.Service;
 using FoxTagger.Utils;
 using MahApps.Metro.Controls;
 using Microsoft.Win32;
@@ -29,9 +30,16 @@ public partial class MainWindow : MetroWindow
     public MainWindow()
     {
         RenderOptions.ProcessRenderMode = RenderMode.Default;
-
+        //  new ConfigureService();
+        testDownload();
         InitializeComponent();
         //test code
         //  DependenciesCheck.IsGitInstalled(out string gitVersion);
+    }
+
+    async Task testDownload()
+    {
+        //YoutubeDownloader.testDownload();
+
     }
 }
