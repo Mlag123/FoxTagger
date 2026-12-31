@@ -20,7 +20,6 @@ public class AiTaggerService
     {
         try
         {
-            Console.WriteLine("Входные имена: " + string.Join(", ", session.InputMetadata.Keys));
             var inputTensor = new DenseTensor<float>(TransformAndGetTensor(image), new[] { 1, 448, 448, 3 });
             var inputs = new List<NamedOnnxValue> { NamedOnnxValue.CreateFromTensor("input", inputTensor) };
             using var results = session.Run(inputs);
@@ -28,7 +27,7 @@ public class AiTaggerService
 
             var tags = File.ReadAllLines(csv_tags)
                 .Skip(1)
-                .Select(line => line.Split(',')[1]) // <-- ИНДЕКС 1 (имя тега)
+                .Select(line => line.Split(',')[1])
                 .ToArray();
 
             var result = new List<string>();
@@ -59,8 +58,8 @@ public class AiTaggerService
                 new TransformedBitmap(image, new ScaleTransform(448.0 / image.PixelWidth, 448.0 / image.PixelHeight));
             var converted = new FormatConvertedBitmap(transformed, PixelFormats.Bgra32, null, 0);
             converted.Freeze();
-            int width = converted.PixelWidth; // Будет 448
-            int height = converted.PixelHeight; // Будет 448
+            int width = converted.PixelWidth;
+            int height = converted.PixelHeight;
             int stride = width * 4;
             byte[] pixels = new byte[height * stride];
             converted.CopyPixels(pixels, stride, 0);

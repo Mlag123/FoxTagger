@@ -541,4 +541,11 @@ public partial class MainViewModel : ObservableObject
 
         }
     }
+
+
+    [RelayCommand]
+    private void YoutubeDownloaderOpen()
+    {
+        _windowService.OpenYoutubeDownloader();
+    }
 }

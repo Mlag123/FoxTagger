@@ -132,7 +132,9 @@
                     <MenuItem Header="Settings" Command="{Binding ShowSettingsCommand}"></MenuItem>
                     <MenuItem Header="Clean Project" Command="{Binding CleanProjectCommand}" />
 
-
+                </MenuItem>
+                <MenuItem Header="Misc">
+                    <MenuItem Header="Youtube URL" Command="{Binding YoutubeDownloaderOpenCommand}"/>
                 </MenuItem>
                 <MenuItem Header="AI">
                     <MenuItem Header="Generate All" Command="{Binding GenerateAllCommand}"></MenuItem>

@@ -21,4 +21,9 @@ public class WindowService
             UseShellExecute = true
         });
     }
+
+    public void OpenYoutubeDownloader()
+    {
+        new YoutubeDownloaderWindow().ShowDialog();
+    }
 }

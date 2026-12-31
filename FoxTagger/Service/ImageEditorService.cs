@@ -21,9 +21,6 @@ public class ImageEditorService
         ".webp"
     };
 
-    public ImageEditorService()
-    {
-    }
 
     public double LoadVideo(string path)
     {
@@ -37,9 +34,6 @@ public class ImageEditorService
         return frame;
     }
 
-    public void CroppingImage()
-    {
-    }
 
     public async Task<ImageWork?> SaveFrameFromVideo(double seconds, string prompt)
     {
@@ -55,7 +49,7 @@ public class ImageEditorService
         return _imageWork;
     }
 
-
+    //todo: non asynced! Make async code
     public async Task<ImageWork?> getImageFromPath(string path)
     {
         BitmapImage BitmapImage = new();
@@ -67,7 +61,7 @@ public class ImageEditorService
 
         var imageWork = new ImageWork()
         {
-            SourceFileImageName = path, //todo it maybe caused bug!
+            SourceFileImageName = path, // it maybe caused bug!
             IsImage = true,
             IsCropped = false,
             Original = BitmapImage
